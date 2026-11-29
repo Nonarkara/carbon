@@ -17,3 +17,14 @@ Read `context.md`, the bilingual guides, and `RESEARCH.md` before changes. User 
 - Release: test → commit with agent trailer → push → `npm run deploy` → verify live browser and `/version.json` → `npm run test:release` for exact deployed bytes. Push alone does not deploy.
 - A release is the commit it names, byte for byte. `npm run deploy` exports HEAD into a pristine worktree (`scripts/release.mjs`, `scripts/lib/release-tree.mjs`) and builds, tests and measures the law there, then uploads that measured directory with `--branch main`. Never build a release from a shared working tree: a concurrent write between the clean check and the build ships one agent's uncommitted file under another agent's commit name. `scripts/lib/assert-clean-tree.mjs` is the human-readable form of the same check.
 - Public assets live in `public/` only. Never expose `.env`, raw research, npm modules or internal metadata through the server.
+
+## Working alongside other agents
+
+Several agents (Claude, Codex, GLM, OpenCode, MiniMax) work this repository in turn. Two of their releases undid each other in November 2026; these rules are what stopped it.
+
+- **Pull and read before you write.** `git pull`, then read the newest `docs/audits/*/` record and `git log -10`. A change that an audit reverted stays reverted: re-applying it is a defect, not a contribution.
+- **Settled questions are enforced by tests. Do not weaken a test to make your change pass.** Research comparisons are tables, not card strips (`tests/research-strips.test.mjs` rejects strip markup and recomputes the inventory cells from `nfi-check.json`). The strip, panel and net units follow `tests/selection-view.test.mjs` and `scripts/browser-test.mjs`. To change one of these decisions, record why in an audit note first.
+- **Every published number traces to a file in `public/data/` or a cited source.** A figure written by hand gets a test that recomputes it, in the same commit. A percentage the data do not give is a defect.
+- **Report what this repository's run printed.** Quote the counts from this checkout's `npm test`, `npm run test:spatial` and `npm run test:browser:all`, not from another project or a previous run.
+- **Builder is not auditor.** Ask a different agent to walk your change on the live site before calling it done, and record the verdict in the audit note.
+- **Repository settings, branch deletion and account steps belong to the owner.** Name them in your report; do not work around a refused permission.
