@@ -141,6 +141,7 @@ export const SURFACES = [
       // produced. Waiting for the placeholder to exist proves nothing, so wait for the number.
       await page.waitForFunction(() => /\d/.test(document.querySelector('#kStock')?.textContent || ''), null, {timeout});
       await page.waitForFunction(() => /\d/.test(document.querySelector('#calculationTrace')?.textContent || ''), null, {timeout});
+      await page.locator('#map').waitFor({state: 'visible', timeout});
     },
     prove: async (page, lang, width) => {
       // The headline number and the calculation that produced it must be the same number.
