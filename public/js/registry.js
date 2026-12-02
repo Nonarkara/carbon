@@ -11,6 +11,7 @@ export function issuedProjectCount(projects){
 export const TVER_CLASSES=[[0,'#f3efe0'],[1,'#d9c98f'],[2,'#b89b3c'],[5,'#7a6200'],[10,'#3d3100']];
 // Two instruments consume the same immutable registry evidence. A successful
 // explicit retry updates both; their formatting and selected province remain local.
+let registryInstance=null;
 const consumers=new Set();
 async function readSources(){
  const [d,g]=await Promise.all([loadJSON('data/tgo/tver-forestry.json',{validate:validRegistry}),loadJSON('data/ledger/provinces.geojson',{validate:validProvinceGeometry})]);
@@ -19,6 +20,7 @@ async function readSources(){
 }
 
 export function initRegistry({t,fmt,getLang}){
+  if(registryInstance)return registryInstance;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let D=null,geo=null;
   consumers.add((d,g)=>{D=d;geo=g;});
@@ -122,5 +124,6 @@ ${nat?`<p class="hint">${esc(t('tverNationNote').replace('{m}',D.multi.projects)
       notParcelOverlap:true};
   }
   const byProvince=pc=>D?D.provinces[pc]:null;
-  return {get ready(){return ready;},retry,section,overlapHTML,byProvince,data:()=>D,provincesOf,contextFor};
+  registryInstance={get ready(){return ready;},retry,section,overlapHTML,byProvince,data:()=>D,provincesOf,contextFor};
+  return registryInstance;
 }
