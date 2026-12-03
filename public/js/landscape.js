@@ -30,15 +30,15 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   const S={data:null,manifest:null,grid:null,gridPromise:null,sel:null,src:null,rows:[],layer:null,shape:null,overlay:null,atmos:null,drawing:false};
   const byCode=new Map();let watchData=null,watchStatus='loading';
   const kpiStatus=status=>['#kArea','#kStock','#kNet','#kFlows'].forEach(id=>$(id).dataset.status=status);kpiStatus('pending');
-  const optionalStatus={watch:'loading',loss:'loading',stockYears:'loading',nfi:'loading'};
+  const optionalStatus={watch:{state:'loading'},loss:{state:'loading'},stockYears:{state:'loading'},nfi:{state:'loading'}};
   const optionalPaths={watch:'data/gfw/watch.json',loss:'data/gfw/loss-years.json',stockYears:'data/cci/stock-years.json',nfi:'data/ledger/nfi-check.json'};
   const validators={watch:validWatch,loss:validLossYears,stockYears:validStockYears,nfi:validNFI};
   async function loadOptional(key){
-    optionalStatus[key]='loading';
+    optionalStatus[key]={state:'loading'};
     try{const data=await loadJSON(optionalPaths[key],{validate:validators[key]});
       if(key==='watch'){watchData=data;watchStatus='ready';}else S[key]=data;
-      optionalStatus[key]='ready';
-    }catch{optionalStatus[key]='unavailable';if(key==='watch')watchStatus='unavailable';}
+      optionalStatus[key]={state:'ready'};
+    }catch(err){optionalStatus[key]={state:'unavailable',error:String(err.message||err)};if(key==='watch')watchStatus='unavailable';}
     if(S.manifest)applyMetricLabels();if(S.src)render();
   }
   const watchReady=loadOptional('watch'),lossReady=loadOptional('loss');let suppressMapClickUntil=0;let selectionRevision=0;const selectionTask=createEvidenceTask();
@@ -364,7 +364,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
       selection:S.sel.kind==='box'?{kind:'box',bbox:S.sel.box}:S.sel.kind==='boundary'?{kind:'project-boundary',geojson:S.sel.geojson}:{kind:S.sel.kind,pcode:S.src.pcode,name_en:S.src.name_en,name_th:S.src.name_th},
       rows:S.rows,crossChecks:{climatetrace_2024:S.src.climatetrace_2024||null,btr1_2022:S.src.btr1_2022||null},
       tverRegistry:tverInfo,
-      sourceStatus:Object.fromEntries(Object.entries(optionalPaths).map(([key,path])=>[key,{...resourceStatus(path),status:optionalStatus[key]}])),
+      sourceStatus:Object.fromEntries(Object.entries(optionalPaths).map(([key,path])=>[key,{...resourceStatus(path),status:optionalStatus[key].state,error:optionalStatus[key].error||null}])),
       optionalEvidence:{stockYears:S.stockYears?{meta:S.stockYears.meta,scope:'national-and-province-only',notParcelInput:true}:null,loss:S.loss?{meta:S.loss.meta,scope:'national-and-province-only',notParcelInput:true}:null,nfi:S.nfi?{source:S.nfi.nfi.source,url:S.nfi.nfi.url,referenceYear:S.nfi.nfi.reference_year,plotYears:S.nfi.nfi.plot_years,caveats:S.nfi.caveats,notParcelInput:true}:null},
       forestWatch:pcode&&watchData?{dataset:watchData.dataset,version:watchData.version,window:watchData.window,mask:watchData.mask,unit:watchData.unit,lastAlertDate:watchData.lastAlertDate,attribution:watchData.attribution,source:watchData.source,rawSha256:watchData.rawSha256,countryCheck:watchData.countryCheck,retrievedAt:watchData.retrievedAt,licence:watchData.licence,limitations:watchData.limitations,dates:watchData.dates,record:watchRecord(watchData,pcode)}:null,
       conversion:S.manifest.conversion,conservation:S.manifest.conservation,datasets:S.manifest.datasets};
