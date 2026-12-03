@@ -59,5 +59,32 @@ try{
  const response=page.waitForResponse('**/data/ledger/grid.bin');await release();await (await response).finished();
  await page.waitForFunction(()=>document.querySelector('#kStock').textContent.includes('M'));
  assert.equal(await page.locator('#place').inputValue(),'TH50');assert.match(await page.locator('#carbonVerdict').textContent(),/^Chiang Mai/);
- console.log('PASS data recovery: critical source fail/retry, TH/EN grid fail/retry, optional outage/schema, shared transport, stale-selection protection');
+ await page.close();
+ // The map view carries its own copy of the recovery control, because on a phone the rail
+ // that holds the other one is not the screen the reader is looking at.
+ //
+ // It has to be OPERABLE, not merely visible. The map caption is pointer-events:none so a
+ // passive readout never steals a pan or a zoom from the map underneath it. A control inside
+ // that caption has to say so itself, and when it does not, the reader is shown a button that
+ // cannot be pressed: the error says "you can retry" and the retry is unreachable. The test
+ // below hit-tests the control instead of counting it, because counting it cannot fail.
+ {
+  const page=await browser.newPage({viewport:{width:1440,height:900}});let held,attempts=0;
+  await page.route('**/data/ledger/grid.bin',r=>++attempts===1?new Promise(resolve=>{held=async()=>{await r.fulfill({status:503,body:'temporary outage'});resolve();};}):r.fulfill({status:200,body:grid}));
+  await gotoRetry(page,target.base+'/?lang=en');
+  await page.waitForFunction(()=>/M/.test(document.querySelector('#kStock').textContent));
+  await draw(page);assert.ok(held);await held();
+  await page.locator('#mapStatus [data-retry-grid]').waitFor({state:'attached'});
+  const reach=await page.locator('#mapStatus [data-retry-grid]').evaluate(btn=>{
+   const b=btn.getBoundingClientRect();const x=b.left+b.width/2,y=b.top+b.height/2;
+   const stack=document.elementsFromPoint(x,y);
+   return {onTop:stack[0]===btn,top:stack[0]?stack[0].tagName.toLowerCase()+(stack[0].id?'#'+stack[0].id:''):'none'};
+  });
+  assert.ok(reach.onTop,`map-view retry must be reachable, not covered by ${reach.top}`);
+  await page.locator('#mapStatus [data-retry-grid]').click();
+  await page.waitForFunction(()=>/\d/.test(document.querySelector('#kStock').textContent));
+  assert.equal(attempts,2,'the map-view retry reloads the failed source exactly once');
+  await page.close();
+ }
+ console.log('PASS data recovery: critical source fail/retry, TH/EN grid fail/retry, optional outage/schema, shared transport, stale-selection protection, operable map-view recovery');
 }finally{await browser.close();await target.stop();}
