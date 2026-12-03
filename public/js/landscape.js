@@ -104,6 +104,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   async function select(sel,fit=true,user=true){
     if(!S.data||!S.manifest){message(getLang()==='th'?'ข้อมูลแผนที่ยังไม่พร้อม กดลองโหลดข้อมูลแผนที่อีกครั้ง แล้วเลือกพื้นที่ใหม่':'Map sources are not ready. Retry map data, then select the area again.');return false;}
     const revision=++selectionRevision;selectionTask.cancel();if(user)onSelect();S.sel=sel;$('#provinceBrowser').hidden=true;delete document.body.dataset.provinces;if(S.shape){map.removeLayer(S.shape);S.shape=null;}
+    if(user){const ms=$('#mapStatus');if(ms)ms.textContent='';}
     styleProvinces();
     // At tablet width the map stays beside the panel, so the view changes before the fit, or the fit frames the wrong size.
     if(user&&innerWidth>=768&&innerWidth<=1100&&sel.kind!=='national'){document.body.dataset.view='rail';document.querySelectorAll('.bottom-nav button').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.tab==='carbon')));map.invalidateSize();}
@@ -117,15 +118,21 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
       try{grid=await loadGrid();if(revision!==selectionRevision)return;selectionResult=sel.box?sumSelection(grid,{box:sel.box}):await selectionTask.run('landscape',{grid,selection:{polygons:sel.polygons}});}catch(error){
         if(revision!==selectionRevision)return;
         kpiStatus('unavailable');$('#kStock').textContent='—';['#kAreaHint','#kStockHint','#kNetHint','#kFlowsHint'].forEach(id=>$(id).textContent='—');$('#carbonVerdict').textContent=getLang()==='th'?'ข้อมูลพื้นที่ไม่พร้อม':'Area data unavailable';
-        $('#calculationTrace').textContent=getLang()==='th'?'ข้อมูลพื้นที่หรือการคำนวณยังไม่พร้อม ลองอีกครั้งได้':'Area data or calculation is unavailable. No selection result is available. You can retry.';
+        const msg=getLang()==='th'?'ข้อมูลพื้นที่หรือการคำนวณยังไม่พร้อม ลองอีกครั้งได้':'Area data or calculation is unavailable. No selection result is available. You can retry.';
+        $('#calculationTrace').textContent=msg;
         const retry=Object.assign(document.createElement('button'),{type:'button',className:'btn small',textContent:getLang()==='th'?'ลองโหลดพื้นที่อีกครั้ง':'Retry area data'});
-        retry.dataset.retryGrid='';retry.onclick=()=>select(sel,fit,false);$('#calculationTrace').append(' ',retry);return;
+        retry.dataset.retryGrid='';retry.onclick=()=>select(sel,fit,false);$('#calculationTrace').append(' ',retry);
+        // Also show in map view via mapStatus
+        const mapStatus=$('#mapStatus');
+        if(mapStatus){mapStatus.textContent=msg;mapStatus.append(' ');mapStatus.append(retry.cloneNode(true));mapStatus.querySelector('button').onclick=()=>select(sel,fit,false);}
+        return;
       }
       const {totals,cells}=selectionResult;
       if(revision!==selectionRevision)return;S.src={...totals,cells,pcode:null};
       S.shape=(sel.box?L.rectangle([[sel.box.south,sel.box.west],[sel.box.north,sel.box.east]]):L.geoJSON(sel.geojson)).setStyle({color:'#ffcc00',weight:3,fillOpacity:.08,interactive:false}).addTo(map);
       if(fit&&sel.kind==='boundary')map.fitBounds(S.shape.getBounds(),{padding:[30,30]});
     }
+    const ms=$('#mapStatus');if(ms)ms.textContent='';
     render();if(innerWidth<=1100&&sel.kind!=='national'){document.body.dataset.view='rail';document.querySelectorAll('.bottom-nav button').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.tab==='carbon')));}
   }
 

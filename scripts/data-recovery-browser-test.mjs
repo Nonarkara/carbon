@@ -40,11 +40,11 @@ try{
   await page.waitForFunction(()=>document.querySelector('[data-retry-source="stockYears"]')&&document.querySelector('[data-retry-source="nfi"]'));
   assert.equal(await page.locator('[data-calculation=stock-years]').count(),0,'bad schema never reaches a figure');
   await draw(page);assert.ok(held);await held();
-  await page.locator('[data-retry-grid]').waitFor({state:'attached'});
+  await page.locator('#calculationTrace [data-retry-grid]').waitFor({state:'attached'});
   assert.equal(await page.locator('#kStock').textContent(),'—','failed grid is unavailable, never zero');
   await page.locator('#calculationTrace').evaluate(e=>{e.closest('details')?.setAttribute('open','');});
   // This is the actual recovery action; it does not reload the document or discard inputs.
-  await page.locator('[data-retry-grid]').click();
+  await page.locator('#calculationTrace [data-retry-grid]').click();
   await page.waitForFunction(()=>/\d/.test(document.querySelector('#kStock').textContent));
   assert.equal(attempts,2);assert.equal(await page.locator('#place').inputValue(),'box');
   assert.equal(requests['/data/tgo/tver-forestry.json'],1,'two registry views share one source transfer');
