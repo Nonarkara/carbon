@@ -124,7 +124,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
         retry.dataset.retryGrid='';retry.onclick=()=>select(sel,fit,false);$('#calculationTrace').append(' ',retry);
         // Also show in map view via mapStatus
         const mapStatus=$('#mapStatus');
-        if(mapStatus){mapStatus.textContent=msg;mapStatus.append(' ');mapStatus.append(retry.cloneNode(true));mapStatus.querySelector('button').onclick=()=>select(sel,fit,false);}
+        if(mapStatus){mapStatus.textContent=msg;mapStatus.append(' ');mapStatus.append(retry.cloneNode(true));mapStatus.querySelector('button').onclick=()=>select(sel,fit,false);showMapWhole();}
         return;
       }
       const {totals,cells}=selectionResult;
@@ -249,11 +249,13 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
 
   // ---- drawing a box: pointer events, touch-friendly; map panning paused while drawing ----
   const box={start:null,rect:null,pointer:null,second:false};
+  // The page cannot be scrolled by touch while drawing, so the whole map has to be on screen first.
+  const showMapWhole=()=>{if(innerWidth<=1100&&document.body.dataset.view==='map')$('.map-wrap').scrollIntoView({block:'nearest'});};
   function setDrawing(on){
     if(on&&map.getContainer().classList.contains('measuring'))document.getElementById('measureDone').click();
     S.drawing=on;$('#drawBox').setAttribute('aria-pressed',String(on));$('#drawBox').textContent=t(on?'drawing':'drawBox');$('#pickArea').setAttribute('aria-pressed',String(on));$('#drawHint').hidden=!on;$('#drawPrompt').hidden=!on;
     map.getContainer().classList.toggle('drawing',on);on?map.dragging.disable():map.dragging.enable();
-    if(on){onSelect();document.body.dataset.view='map';delete document.body.dataset.layers;map.invalidateSize();loadGrid().catch(()=>{});}
+    if(on){onSelect();document.body.dataset.view='map';delete document.body.dataset.layers;map.invalidateSize();showMapWhole();loadGrid().catch(()=>{});}
     else{box.start=null;box.rect?.remove();box.rect=null;box.pointer=null;}
   }
   const el=map.getContainer();
@@ -273,6 +275,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   el.addEventListener('pointercancel',()=>setDrawing(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')setDrawing(false);});
   $('#drawBox').onclick=()=>setDrawing(!S.drawing);
+  $('#cancelDraw').onclick=()=>setDrawing(false);
   $('#pickArea').onclick=()=>ready.then(()=>setDrawing(!S.drawing));
   // Centralised view switch: every action that shows the map also keeps the bottom-nav button
   // aria-pressed in agreement with the visible pane. The F05 audit caught that layers and

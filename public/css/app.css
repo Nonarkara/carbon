@@ -68,6 +68,11 @@ body{display:grid;padding-bottom:0}
 .leaflet-container.drawing{cursor:crosshair;touch-action:none}
 /* One tool at a time: a corner tapped on the measure button opened measuring and the box was never finished. */
 .leaflet-container.drawing .measure-ctrl{display:none}
+/* The legend is for reading: a corner under it goes through to the map. */
+.leaflet-container.drawing~.overlay-legend{pointer-events:none}
+.draw-prompt:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px}.draw-prompt .btn{pointer-events:auto;flex:none}
+/* On a short phone the map runs under the fixed bottom menu; brought into view, it stops above it. */
+@media(max-width:1100px){.map-wrap{scroll-margin-bottom:var(--nav-space,64px)}}
 @media(max-width:700px){.layer-panel{max-height:55vh;overflow:auto}.overlay-legend{bottom:70px;right:8px;max-width:180px}}
 .layer-more summary{cursor:pointer;min-height:36px;display:flex;align-items:center;border-top:1px solid var(--rule);margin-top:8px}
 
