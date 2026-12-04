@@ -50,7 +50,7 @@ const SUITES = [
 const run = (script, base) =>
   new Promise(resolveRun => {
     const child = spawn(process.execPath, [script], {
-      env: {...process.env, BASE_URL: base},
+      env: {...process.env, BASE_URL: base, ...(new URL(base).hostname === '127.0.0.1' ? {NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import=${new URL('./lib/local-tiles.mjs', import.meta.url).href}`.trim()} : {})},
       stdio: 'inherit',
     });
     child.on('exit', code => resolveRun(code ?? 1));
