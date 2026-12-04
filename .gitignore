@@ -22,3 +22,6 @@ public/data/bible.json
 
 public/data/scientific-audit.json
 .venv-py39-legacy/
+
+# non-slop render screenshots
+non-slop-shots/

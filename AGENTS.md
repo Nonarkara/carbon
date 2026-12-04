@@ -28,3 +28,10 @@ Several agents (Claude, Codex, GLM, OpenCode, MiniMax) work this repository in t
 - **Report what this repository's run printed.** Quote the counts from this checkout's `npm test`, `npm run test:spatial` and `npm run test:browser:all`, not from another project or a previous run.
 - **Builder is not auditor.** Ask a different agent to walk your change on the live site before calling it done, and record the verdict in the audit note.
 - **Repository settings, branch deletion and account steps belong to the owner.** Name them in your report; do not work around a refused permission.
+
+<!-- non-slop:start -->
+## Design quality: Non-Slop
+Before any UI, page, dashboard, deck or visual work, read `.non-slop/AGENTS.md` and follow it.
+`STYLE.md` lists this repo's deliberate choices: it wins over every generic rule, and nothing listed there is stripped.
+Check with `node .non-slop/bin/non-slop.mjs scan .` (and `render <url>` when Playwright is installed). A different agent or person reviews; never self-review.
+<!-- non-slop:end -->
