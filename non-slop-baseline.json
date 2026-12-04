@@ -7,193 +7,225 @@
       "key": "accent-border-card@public/css/app.css",
       "rule": "accent-border-card",
       "file": "public/css/app.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "accent-border-card@public/css/bible.css",
       "rule": "accent-border-card",
       "file": "public/css/bible.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "accent-border-card@public/css/guide.css",
       "rule": "accent-border-card",
       "file": "public/css/guide.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "accent-border-card@public/css/malaysia.css",
       "rule": "accent-border-card",
       "file": "public/css/malaysia.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
-      "key": "cream-terracotta@public/css/app.css",
+      "key": "cream-terracotta",
       "rule": "cream-terracotta",
       "file": "public/css/app.css",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "project"
     },
     {
       "key": "default-font@public/css/malaysia.css",
       "rule": "default-font",
       "file": "public/css/malaysia.css",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     },
     {
       "key": "default-font@research/raw/approved-ai.html",
       "rule": "default-font",
       "file": "research/raw/approved-ai.html",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     },
     {
       "key": "heavy-image@docs/audits/2026-10-11/desktop.png",
       "rule": "heavy-image",
       "file": "docs/audits/2026-10-11/desktop.png",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "heavy-image@docs/audits/2026-10-26/compact-thailand-1440.png",
       "rule": "heavy-image",
       "file": "docs/audits/2026-10-26/compact-thailand-1440.png",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "heavy-image@public/images/bible/coral.jpg",
       "rule": "heavy-image",
       "file": "public/images/bible/coral.jpg",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "heavy-image@public/images/bible/lake-mead.jpg",
       "rule": "heavy-image",
       "file": "public/images/bible/lake-mead.jpg",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "heavy-image@public/images/logos/axiom-navy-tile.png",
       "rule": "heavy-image",
       "file": "public/images/logos/axiom-navy-tile.png",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "heavy-image@public/images/logos/axiom.png",
       "rule": "heavy-image",
       "file": "public/images/logos/axiom.png",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "lang-th@public/partials/about.th.html",
       "rule": "lang-th",
       "file": "public/partials/about.th.html",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "low-contrast@research/raw/approved-ai.html",
       "rule": "low-contrast",
       "file": "research/raw/approved-ai.html",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     },
     {
       "key": "type-scale@public/css/app.css",
       "rule": "type-scale",
       "file": "public/css/app.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "type-scale@public/css/bible.css",
       "rule": "type-scale",
       "file": "public/css/bible.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "type-scale@public/css/dashboard.css",
       "rule": "type-scale",
       "file": "public/css/dashboard.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "type-scale@public/css/guide.css",
       "rule": "type-scale",
       "file": "public/css/guide.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "type-scale@public/css/kabonna.css",
       "rule": "type-scale",
       "file": "public/css/kabonna.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "type-scale@public/css/malaysia.css",
       "rule": "type-scale",
       "file": "public/css/malaysia.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "type-scale@public/css/reading.css",
       "rule": "type-scale",
       "file": "public/css/reading.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "type-scale@public/css/research.css",
       "rule": "type-scale",
       "file": "public/css/research.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "type-scale@public/css/sea.css",
       "rule": "type-scale",
       "file": "public/css/sea.css",
-      "severity": "P2"
+      "severity": "P2",
+      "scope": "file"
     },
     {
       "key": "z-index-guess@public/css/dashboard.css",
       "rule": "z-index-guess",
       "file": "public/css/dashboard.css",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     },
     {
       "key": "z-index-guess@public/css/flat-controls.css",
       "rule": "z-index-guess",
       "file": "public/css/flat-controls.css",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     },
     {
       "key": "z-index-guess@public/css/malaysia.css",
       "rule": "z-index-guess",
       "file": "public/css/malaysia.css",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     },
     {
       "key": "z-index-guess@public/css/sea.css",
       "rule": "z-index-guess",
       "file": "public/css/sea.css",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     },
     {
       "key": "z-index-guess@public/css/ship.css",
       "rule": "z-index-guess",
       "file": "public/css/ship.css",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     },
     {
       "key": "z-index-guess@public/css/workspace.css",
       "rule": "z-index-guess",
       "file": "public/css/workspace.css",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     },
     {
       "key": "z-index-guess@research/raw/approved-ai.html",
       "rule": "z-index-guess",
       "file": "research/raw/approved-ai.html",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     },
     {
       "key": "z-index-guess@scripts/spatial-detector-self-test.mjs",
       "rule": "z-index-guess",
       "file": "scripts/spatial-detector-self-test.mjs",
-      "severity": "P1"
+      "severity": "P1",
+      "scope": "file"
     }
   ]
 }
