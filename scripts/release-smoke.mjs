@@ -4,7 +4,12 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {assetManifest} from './lib/release-operations.mjs';
 const base=process.env.BASE_URL||'https://carbon.nonarkara.org';
-const get=path=>fetch(new URL(path,base),{signal:AbortSignal.timeout(15000)});
+// A dropped connection is retried: twice it marked a sound release as failed. An answer, right or wrong, is never retried.
+// The body is read inside the attempt, because a connection can drop after the headers arrive.
+const get=async(path,attempt=1)=>{
+ try{const r=await fetch(new URL(path,base),{signal:AbortSignal.timeout(15000)});const body=Buffer.from(await r.arrayBuffer());return {ok:r.ok,status:r.status,headers:r.headers,arrayBuffer:async()=>body,text:async()=>body.toString('utf8'),json:async()=>JSON.parse(body.toString('utf8'))};}
+ catch(error){if(attempt>=6)throw error;await new Promise(r=>setTimeout(r,1500*attempt));return get(path,attempt+1);}
+};
 const local=JSON.parse(await readFile('public/version.json','utf8'));
 const res=await get('/version.json');assert.equal(res.status,200);const live=await res.json();assert.equal(live.commit,local.commit,'live commit differs from local build');
 for(const [header,part] of [['content-security-policy',"script-src 'self'"],['x-frame-options','SAMEORIGIN'],['x-content-type-options','nosniff'],['permissions-policy','geolocation=()']])assert.ok(res.headers.get(header)?.includes(part),header);
