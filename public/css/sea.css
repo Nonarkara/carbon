@@ -157,7 +157,8 @@ body[data-sea-view=evidence] .workspace{display:grid}
 /* Leaflet's zoom and fade, for a reader who has asked for less motion. */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* 16px fields (flat-controls.css) need 104px for the longest country, 106px for the longest metric and 84px
-   for the longest view. A 320px phone has no room for that: there a whole name beats avoiding iOS zoom. */
+   for the longest view. Phones under 375px have no room for that. The only iPhones
+   among them are 320px wide: there a whole name beats avoiding iOS zoom. */
 @media(max-width:700px){.scope-tools{align-items:stretch;gap:3px;padding-inline:3px;grid-template-columns:minmax(0,107fr) minmax(0,109fr) minmax(0,86fr) max-content}.scope-tools select{height:100%!important}.scope-tools>#fitRegion{padding-inline:3px}}
-@media(min-width:351px) and (max-width:700px){html[lang=en] .scope-tools{grid-template-columns:minmax(0,102fr) minmax(0,96fr) minmax(0,89fr) max-content}}
-@media(max-width:350px){.scope-tools{grid-template-columns:minmax(86px,1fr) minmax(88px,1.2fr) minmax(71px,.9fr) max-content}.scope-tools select,.workspace-bar .search>select{font-size:12px!important}}
+@media(min-width:375px) and (max-width:700px){html[lang=en] .scope-tools{grid-template-columns:minmax(0,102fr) minmax(0,96fr) minmax(0,89fr) max-content}}
+@media(max-width:374px){.scope-tools{grid-template-columns:minmax(86px,1fr) minmax(88px,1.2fr) minmax(71px,.9fr) max-content}.scope-tools select,.workspace-bar .search>select{font-size:12px!important}}

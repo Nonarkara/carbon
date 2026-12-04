@@ -4,7 +4,7 @@ Increment E3 of `docs/plans/SLOP-LAW-2026-12-03.md`, approved by the owner. Each
 
 | Plan | Measured | Repair |
 |---|---|---|
-| FM-01 | Every text field and selector on a phone was 12–14px, which makes iOS zoom the page on focus | 16px on phones and touch screens. **Exception:** the regional page at 350px and below stays at 12px, because the longest country name does not fit at 16px |
+| FM-01 | Every text field and selector on a phone was 12–14px, which makes iOS zoom the page on focus | 16px on phones and touch screens. **Exception:** the regional page below 375px stays at 12px, because the longest country name does not fit at 16px |
 | TH-02 | About 25 distinct rules under the floor, not the 60–277 nodes a page the plan counted | Raised in each owning rule to 1.5, or 1.3 for headings and text from 20px |
 | TH-01 | Thai on English pages carried no language mark: registry developers, research text, skip links, the ไทย button | `public/js/thai-lang.js` marks Thai runs in the build and in the registry panel |
 | MO-07 | The regional map's zoom had no reduced-motion path. The Bible has no motion | One rule in `sea.css` |
@@ -29,4 +29,6 @@ A second agent walked the live site in Chromium and WebKit and printed every pag
 | The regional table's headings printed pale grey | Black |
 | An open layer menu printed over the map | Hidden on paper |
 
-Kept on purpose: reference sections the reader left closed print as headings (opened, the guide is 17 pages instead of 6). Left for a real iPhone: the regional selectors may lose a letter in Safari at 320 and 360px.
+Kept on purpose: reference sections the reader left closed print as headings (opened, the guide is 17 pages instead of 6). Left for a real iPhone: the regional selectors may lose a letter in Safari at 320px.
+
+GitHub's checks then failed on `6c0454a` and `45be39b`: Linux draws Thai slightly wider than macOS, and two regional labels were cut at 360px. The 12px exception was widened from 350px to 374px, which adds no iPhone.
