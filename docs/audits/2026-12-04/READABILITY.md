@@ -15,3 +15,18 @@ Increment E3 of `docs/plans/SLOP-LAW-2026-12-03.md`, approved by the owner. Each
 Guard: `scripts/readability-browser-test.mjs`, in `npm run test:browser:all`. It reported 388 problems on `d4e1ac1` (some of them only baht signs, since excluded).
 
 **Not checked:** a real iPhone (this Mac has no full Xcode), a real printer, a screen reader. E1, E2, E4, E5 and E6 of the plan were not started: the vendored Non-Slop scanner already covers much of E1 and E2.
+
+## Independent walk of `6c0454a`
+
+A second agent walked the live site in Chromium and WebKit and printed every page. Verdict: REVISE. Phone drawing, Cancel and the retry button passed, which closes the open re-check in `PHONE-DRAWING.md`.
+
+| Found | Repair |
+|---|---|
+| The 77-province list printed with no provinces: its rows are buttons, and `print.css` hid every button | Rows that carry data print |
+| The Calculate form was wider than Android phones up to 360px, because a 16px date field will not shrink | Paired fields stack when they cannot both have 150px |
+| กรุงเทพมหานคร was cut off in the 390px header | The narrow-phone header spacing now applies up to 430px; every Thai name fits from 360px. The longest names are still cut at 320px |
+| The regional page printed neither the map nor the chosen country | Both print |
+| The regional table's headings printed pale grey | Black |
+| An open layer menu printed over the map | Hidden on paper |
+
+Kept on purpose: reference sections the reader left closed print as headings (opened, the guide is 17 pages instead of 6). Left for a real iPhone: the regional selectors may lose a letter in Safari at 320 and 360px.

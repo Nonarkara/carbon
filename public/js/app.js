@@ -2,6 +2,7 @@ import {calculate,FACTORS,plotEstimate,METHOD} from './carbon.js';
 import {createDraft,FORM_FIELDS,MAX_SESSION} from './assessment-session.js';
 import {loadJSON} from './data-load.js';
 import {markThai} from './thai-lang.js';
+import {printMap} from './print-map.js';
 import {parseCSV,readFile} from './imports.js';
 import {assessmentCSVRows,csvText} from './assessment-export.js';
 import {createEvidenceTask} from './evidence-task.js';
@@ -37,8 +38,7 @@ function syncSummaryPlacement(){
 }
 new ResizeObserver(syncSummaryPlacement).observe(textMeasure);window.addEventListener('resize',syncSummaryPlacement);syncSummaryPlacement();
 const map=L.map('map',{zoomControl:false,minZoom:5,maxZoom:18,zoomSnap:.25}).setView([13.3,101],5.7);
-// Leaflet does not redraw for paper: print the map at its screen size, scaled to the page, or leave it out when it is hidden.
-addEventListener('beforeprint',()=>{const {width:w,height:h}=$('#map').getBoundingClientRect(),css=document.documentElement.style;css.setProperty('--print-map',w&&h?'block':'none');css.setProperty('--print-map-w',`${w}px`);css.setProperty('--print-map-h',`${h}px`);css.setProperty('--print-map-fit',w&&h?Math.min(1,640/w,480/h):1);});
+printMap(document.querySelector('#map'));
 // Data and language can change chrome height without a window resize. Resize the map
 // only when its actual container changes; ordinary HUD updates must not pan the view.
 let observedMapSize='';

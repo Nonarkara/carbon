@@ -41,6 +41,24 @@ for(const width of [390,1440])for(const lang of ['th','en'])for(const [name,path
  for(const f of found)problems.push(`${name}-${lang}-${width}: ${f}`);
  await c.close();
 }
+// Larger fields must not cost the reader the value inside them, or push a form off the screen.
+for(const lang of ['th','en'])for(const width of [320,390]){
+ const c=await b.newContext({viewport:{width,height:740},hasTouch:true,isMobile:true}),p=await c.newPage();
+ await gotoRetry(p,`${base}/?lang=${lang}`,{waitUntil:'domcontentloaded'});await p.locator('#kStock').filter({hasText:'M'}).waitFor();await p.evaluate(()=>document.fonts.ready);
+ if(width===390&&lang==='th'){
+  const cut=await p.locator('#place').evaluate(e=>{const s=getComputedStyle(e),c=document.createElement('canvas').getContext('2d');c.font=s.font;const room=e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-18;return [...e.options].filter(o=>!o.hidden&&c.measureText(o.text).width>room).map(o=>o.text);});
+  if(cut.length)problems.push(`home-${lang}-${width}: place names cut off in the header: ${cut.join(', ')}`);
+ }
+ await p.locator('.bottom-nav [data-tab=calculate]').first().tap();await p.locator('#end').waitFor();
+ const over=await p.evaluate(w=>[...document.querySelectorAll('#calculationForm input,#calculationForm select')].filter(e=>e.getBoundingClientRect().right>w).map(e=>e.id),width);
+ if(over.length)problems.push(`home-${lang}-${width}: wider than the phone: ${over.join(', ')}`);
+ await c.close();
+}
+{const p=await b.newPage({viewport:{width:1440,height:900}});
+ await gotoRetry(p,`${base}/?lang=th`,{waitUntil:'domcontentloaded'});await p.locator('#kStock').filter({hasText:'M'}).waitFor();await p.locator('#exploreProvinces').click();await p.locator('.province-row').first().waitFor();await p.emulateMedia({media:'print'});
+ const rows=await p.locator('.province-row').evaluateAll(es=>es.filter(e=>e.getClientRects().length).length);if(rows!==77)problems.push(`home: ${rows} of 77 provinces print`);
+ await gotoRetry(p,`${base}/sea.html?lang=th&country=THA`,{waitUntil:'domcontentloaded'});await p.locator('body[data-ready]').waitFor();
+ if(!await p.locator('#countryNumbers').isVisible())problems.push('sea: the chosen country’s figures do not print');}
 await b.close();
 if(problems.length){console.error(problems.join('\n'));console.error(`FAIL readability: ${problems.length} problems`);process.exit(1);}
 console.log('PASS readability: fields at 16px on phones, Thai leading and language marks, reduced motion, print.');
