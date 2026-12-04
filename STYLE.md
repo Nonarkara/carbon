@@ -32,6 +32,7 @@ Square flat controls, hairline grouping, no button shadows, gradients, blur or d
 | `workspace.css` | Shared Thailand/SEA header and compact selectors |
 | `flat-controls.css` | Final cross-surface target sizing and flat control geometry |
 | `research.css`, `bible.css`, `sea.css` | Surface-specific content relationships |
+| `print.css` | Paper only (`media="print"`): page furniture, breaks, the workbench as a report |
 
 Fix a conflicting component in its owner. Do not append a new generic override sheet. Remove a duplicate responsibility only after caller/selector and rendered checks; historical assets and provenance are not dead code merely because they are not on the first screen.
 

@@ -10,3 +10,5 @@ body{font-family:var(--font)}
 button,input,select,textarea,summary{font-family:inherit}
 h1,h2,h3,h4,code,pre,svg text,#calculation code,.example code{font-family:var(--font)}
 code,dd,.world-value,.calc-answer{font-variant-numeric:tabular-nums}
+/* Thai stacks vowels and tone marks above the letter, so a Thai run keeps its own leading on an English page. */
+html:not([lang=th]) span[lang=th]{line-height:1.5}

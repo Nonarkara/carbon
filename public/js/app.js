@@ -1,6 +1,7 @@
 import {calculate,FACTORS,plotEstimate,METHOD} from './carbon.js';
 import {createDraft,FORM_FIELDS,MAX_SESSION} from './assessment-session.js';
 import {loadJSON} from './data-load.js';
+import {markThai} from './thai-lang.js';
 import {parseCSV,readFile} from './imports.js';
 import {assessmentCSVRows,csvText} from './assessment-export.js';
 import {createEvidenceTask} from './evidence-task.js';
@@ -36,6 +37,8 @@ function syncSummaryPlacement(){
 }
 new ResizeObserver(syncSummaryPlacement).observe(textMeasure);window.addEventListener('resize',syncSummaryPlacement);syncSummaryPlacement();
 const map=L.map('map',{zoomControl:false,minZoom:5,maxZoom:18,zoomSnap:.25}).setView([13.3,101],5.7);
+// Leaflet does not redraw for paper: print the map at its screen size, scaled to the page, or leave it out when it is hidden.
+addEventListener('beforeprint',()=>{const {width:w,height:h}=$('#map').getBoundingClientRect(),css=document.documentElement.style;css.setProperty('--print-map',w&&h?'block':'none');css.setProperty('--print-map-w',`${w}px`);css.setProperty('--print-map-h',`${h}px`);css.setProperty('--print-map-fit',w&&h?Math.min(1,640/w,480/h):1);});
 // Data and language can change chrome height without a window resize. Resize the map
 // only when its actual container changes; ordinary HUD updates must not pan the view.
 let observedMapSize='';
@@ -86,7 +89,7 @@ function renderResult(){if(!state.result)return;const r=state.result;$('#result'
 }
 function renderPlots(){if(!state.plots)return;const p=state.plots;$('#plotResult').innerHTML=`<div class="notice"><b>${fmt(p.agbTonnes)} t AGB</b><p>${fmt(p.densityTonnesHa)} t/ha · ${p.treeCount} ${t('trees')} · ${p.plotCount} ${t('plots')}</p><small>${esc(state.plotFile?.name)} · ${t('imported')}</small></div>`;}
 function renderSources(){
- $('#sourceList').innerHTML=state.sourceStatus==='unavailable'?(getLang()==='th'?'รายการแหล่งข้อมูลไม่พร้อมใช้ กรุณาลองใหม่เมื่อออนไลน์':'Source catalogue unavailable. Retry when connected.'):state.sources.map(s=>`<article class="source-item"><h3>${esc(s.name[getLang()])}</h3><p>${esc(s.use[getLang()])}</p><small>${esc(s.date)} · ${esc(s.tier[getLang()])}</small><p><a href="${esc(s.url)}" target="_blank" rel="noopener">${t('viewSource')} ↗</a></p></article>`).join('');
+ $('#sourceList').innerHTML=state.sourceStatus==='unavailable'?(getLang()==='th'?'รายการแหล่งข้อมูลไม่พร้อมใช้ กรุณาลองใหม่เมื่อออนไลน์':'Source catalogue unavailable. Retry when connected.'):state.sources.map(s=>`<article class="source-item"><h3>${esc(s.name[getLang()])}</h3><p>${esc(s.use[getLang()])}</p>${getLang()==='th'?`<small>${esc(s.date)} · ${esc(s.tier.th)}</small>`:markThai(`<small>${esc(s.date)} · ${esc(s.tier.en)}</small>`)}<p><a href="${esc(s.url)}" target="_blank" rel="noopener">${t('viewSource')} ↗</a></p></article>`).join('');
   $('#provinceRows').innerHTML=state.province.map(r=>`<tr><td>${esc(provName(r))}</td><td>${r.year_be}</td><td>${fmt(r.forest_area_rai)}</td></tr>`).join('');
   const latest=state.province.filter(r=>r.year_ce===2024);$('#provincePreview').innerHTML=state.provinceStatus==='unavailable'?(getLang()==='th'?'ข้อมูลอ้างอิงจังหวัดไม่พร้อมใช้':'Province reference unavailable'):latest.map(r=>`<dl><dt>${esc(provName(r))}</dt><dd>${fmt(r.forest_area_rai)} ${t('rai')}</dd></dl>`).join('')+`<small>2024 / 2567 · data.go.th · ${t('reference')}</small>`;
 }

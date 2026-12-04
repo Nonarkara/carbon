@@ -1,0 +1,27 @@
+/* Paper only, loaded last with media="print": nothing here can change a screen. It overrides viewport-height
+   shells that live behind long selectors, which is what the !important is for. No paper size is named, so a
+   reader can choose A4, A5 or Letter. */
+@page{margin:16mm 14mm 18mm;@top-left{content:"Carbona · carbon.nonarkara.org";font:8pt Jost,sans-serif;color:#555}@bottom-right{content:counter(page) " / " counter(pages);font:8pt Jost,sans-serif;color:#555}}
+html,body,body.dashboard,main{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important;background:white!important;color:black}
+nav,.skip,.skip-link,.top-right,.quick-tools,.advanced-tools,.bottom-nav,.leaflet-control-container,.map-chrome-toggle,.measure-ctrl,.draw-prompt,.workspace-bar .search,.manual-open,.scope-tools,.stage button,.loss-actions,.diagram-scroll-hint{display:none!important}
+h1,h2,h3,h4,dt,summary,figcaption,caption{break-after:avoid}
+p,li{orphans:3;widows:3}
+tr,figure,blockquote,pre,.kpis{break-inside:avoid}
+/* A colour key without its colours says nothing. */
+.overlay-legend *,.stock-strip *,.loss-key{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+thead{display:table-header-group}
+.research-toc,.research-byline,.manual-index,th{position:static!important}
+.table-scroll,.tab-body,.rail{overflow:visible!important;max-height:none!important;height:auto!important}
+.research-intro{display:block!important}.research-byline{float:right;width:126px;margin:0 0 8px 16px!important}
+/* The workbench prints as a report: the headline figures, the map without its dark background, the open panel. */
+.dashboard .stage{display:block!important;height:auto!important}
+.dashboard .stage .map-wrap{display:var(--print-map,none)!important;height:auto!important;min-height:0!important;break-inside:avoid;background:white!important}
+.dashboard #map{position:relative!important;inset:auto!important;width:var(--print-map-w)!important;height:var(--print-map-h)!important;zoom:var(--print-map-fit);background:white!important}
+.dashboard .overlay-legend{position:static!important;max-width:none!important;border:0!important;padding:0!important}
+.dashboard .map-caption{display:none!important}
+.dashboard .leaflet-tile-pane{display:none}
+.dashboard .stage .rail{display:block!important;width:auto!important;border:0}
+.dashboard .stage .world-rail{display:none!important}
+/* Eleven countries by eleven measures needs the long side of the sheet. */
+@page wide{size:landscape}
+body:has(#regionalComparison){page:wide}#regionalWorkspace .map-column{display:none!important}.comparison table{width:100%!important;min-width:0!important}.comparison :is(th,td){padding:4px!important}.comparison td{white-space:nowrap}.comparison .table-scroll{border:0}

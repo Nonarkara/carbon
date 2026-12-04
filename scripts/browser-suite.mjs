@@ -41,6 +41,7 @@ const SUITES = [
   ['ship', 'scripts/ship-browser-test.mjs'],
   ['release audit', 'scripts/release-audit-browser-test.mjs'],
   ['anti-slop', 'scripts/anti-slop-browser-test.mjs'],
+  ['readability', 'scripts/readability-browser-test.mjs'],
   ['carbona', 'scripts/carbona-browser-test.mjs'],
   ['workspace', 'scripts/workspace-browser-test.mjs'],
   ['design review', 'scripts/design-review.mjs'],

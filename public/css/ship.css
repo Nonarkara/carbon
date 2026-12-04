@@ -16,7 +16,7 @@ body.dashboard{font-size:1rem}
    was 26% full and hid its emptiness in 205px of padding, is gone. */
 .dashboard .quick-tools{display:contents}
 .dashboard .quick-tools>.btn{font-size:var(--text-body);min-height:44px;padding:8px 12px;flex:0 1 auto}
-.dashboard #startMap{display:none}.dashboard .kpis .unit{font-size:var(--text-body);font-weight:400;letter-spacing:0}.dashboard .kpis{overflow:visible}.dashboard .kpis dt,.dashboard .kpis small{font-size:var(--text-meta);line-height:1.5}.dashboard .kpis dd{font-size:var(--text-display);min-height:0;line-height:1.4}
+.dashboard #startMap{display:none}.dashboard .kpis .unit{font-size:var(--text-body);line-height:1.5;font-weight:400;letter-spacing:0}.dashboard .kpis{overflow:visible}.dashboard .kpis dt,.dashboard .kpis small{font-size:var(--text-meta);line-height:1.5}.dashboard .kpis dd{font-size:var(--text-display);min-height:0;line-height:1.4}
 .dashboard .hint,.dashboard .privacy,.dashboard .calc-block p,.dashboard .calc-block code,.dashboard .province-row small,.dashboard .feed-tier,.dashboard .world-item p,.dashboard .world-item>small,.dashboard .world-item a,.dashboard .map-caption span{font-size:var(--text-meta)!important;line-height:1.6}
 .dashboard .tab-body p,.dashboard .field,.dashboard .tabs,.dashboard .calc-block h3,.dashboard .world-item h3,.dashboard .select-actions .btn{font-size:var(--text-body)}
 .dashboard .calc-answer,.dashboard .world-value{font-size:var(--text-display)}
@@ -67,7 +67,7 @@ body.dashboard{font-size:1rem}
  .dashboard .quick-tools{position:absolute;top:100%;left:0;right:0;z-index:1200;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding:8px 12px;background:#fff;border-bottom:2px solid var(--ink)}
  .dashboard .quick-tools>.map-tools{grid-column:1/-1}
  .dashboard .top.map-chrome-open .quick-tools{display:grid}
- .dashboard .map-chrome-toggle{display:flex;align-items:center;justify-content:center;min-height:var(--control-block);min-width:44px;padding:2px 8px;border:1px solid var(--ink);background:white;color:var(--ink);font-size:var(--text-meta);font-weight:400;line-height:1.4;white-space:nowrap}
+ .dashboard .map-chrome-toggle{display:flex;align-items:center;justify-content:center;min-height:var(--control-block);min-width:44px;padding:2px 8px;border:1px solid var(--ink);background:white;color:var(--ink);font-size:var(--text-meta);font-weight:400;line-height:1.5;white-space:nowrap}
  /* The signal colour in this design system means "pressed". A toggle that is collapsed and
     painted in it would claim a state it is not in, and would outweigh the place selector,
     which is the control the numbers actually belong to. */

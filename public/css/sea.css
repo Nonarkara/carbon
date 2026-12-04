@@ -12,8 +12,8 @@ header nav a{display:block;padding:10px 12px;font-size:14px}
 .read-menu{position:relative}.read-menu summary{padding:8px;list-style:none;display:flex;align-items:center;min-height:44px}.read-menu summary::after{content:' ▾';margin-left:4px}.read-menu summary::-webkit-details-marker{display:none}
 .read-links{position:absolute;right:0;top:100%;width:230px;background:white;border:1px solid var(--ink);z-index:1100}
 .scope-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:4px 12px 6px}
-.scope-tools label{min-width:0;max-width:none}.scope-tools label span{font-size:11px;line-height:1.45}.scope-tools select{padding:4px;min-width:0;min-height:44px}
-.data-status{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:2px 12px;background:#f0f0ee;font-size:11px;line-height:1.45}
+.scope-tools label{min-width:0;max-width:none}.scope-tools label span{font-size:11px;line-height:1.5}.scope-tools select{padding:4px;min-width:0;min-height:44px}
+.data-status{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:2px 12px;background:#f0f0ee;font-size:11px;line-height:1.5}
 #status{padding:0;font-size:inherit;line-height:inherit}#snapshotDate{flex-basis:auto;font-size:inherit;line-height:inherit}
 .map-column{position:relative}#fitRegion{position:absolute;top:10px;right:10px;z-index:800;min-height:44px;padding:6px 10px;font-size:12px}
 @media(min-width:1101px){.scope-tools{grid-template-columns:minmax(0,350px) minmax(0,350px)}.identity{display:flex}.identity span{font-size:14px;border-left:1px solid var(--ink);padding-left:8px}}
@@ -35,7 +35,7 @@ header nav a{display:block;padding:10px 12px;font-size:14px}
 .research-route h2{font-size:18px;line-height:1.4}
 .research-route>p{font-size:13px;line-height:1.5;margin:4px 0 8px;max-width:65ch}
 #readingRoutes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 16px;align-items:start}
-#readingRoutes a{display:flex;align-items:center;width:fit-content;max-width:100%;min-height:24px;padding:2px 0;font-size:13px;line-height:1.45}
+#readingRoutes a{display:flex;align-items:center;width:fit-content;max-width:100%;min-height:24px;padding:2px 0;font-size:13px;line-height:1.5}
 @media(max-width:700px){#readingRoutes{grid-template-columns:1fr}}
 /* The map and evidence share a viewport; long evidence cannot stretch the map row. */
 main{max-width:none}
@@ -49,7 +49,7 @@ main{max-width:none}
 .table-heading h2{font-size:20px}.table-heading input{min-height:36px;padding:4px 8px}
 .comparison>p{margin:6px 0;max-width:110ch;font-size:11px;line-height:1.5}
 .table-scroll{max-height:420px;overscroll-behavior:contain;scrollbar-gutter:stable}
-.table-scroll th{position:sticky;top:0;z-index:1;line-height:1.4;padding:7px 8px}
+.table-scroll th{position:sticky;top:0;z-index:1;line-height:1.5;padding:7px 8px}
 .table-scroll td{padding:4px 8px;line-height:1.5;font-size:13px}
 .table-scroll td:first-child{white-space:nowrap}
 .table-scroll td:first-child button{min-height:24px;padding:0;font-size:13px;line-height:1.5}
@@ -69,7 +69,7 @@ body[data-embedded] .workspace{height:clamp(420px,calc(100dvh - 90px),920px)}
 @media(max-width:1100px){body[data-embedded] .workspace{height:auto}}
 /* Secondary datasets are views, not another kilometre below the working map. */
 .sea-views{display:flex;gap:4px;align-items:center}
-.sea-views button{min-height:36px;padding:4px 10px;font-size:13px;line-height:1.4;white-space:nowrap}
+.sea-views button{min-height:36px;padding:4px 10px;font-size:13px;line-height:1.5;white-space:nowrap}
 .sea-views button[aria-pressed=true]{background:#ffdf00;color:var(--ink)}
 body:not([data-sea-view=map]) .workspace,body:not([data-sea-view=compare]) .comparison,body:not([data-sea-view=research]) .research-route,body:not([data-sea-view=research])>footer{display:none}
 @media(min-width:1101px){
@@ -137,7 +137,7 @@ body[data-sea-view=evidence] .workspace{display:grid}
 .map-column>.data-status{flex:none;padding:2px 12px;background:white}
 @media(max-width:1100px){.workspace{overflow:visible}.map-column{overflow:visible}}
 /* Reset is a geography action, beside country selection rather than over the map. */
-.scope-tools>#fitRegion{position:static;flex:none;min-height:44px;height:auto;padding:4px 8px;margin:0;font-size:12px;line-height:1.3;white-space:nowrap}
+.scope-tools>#fitRegion{position:static;flex:none;min-height:44px;height:auto;padding:4px 8px;margin:0;font-size:12px;line-height:1.5;white-space:nowrap}
 @media(max-width:1100px){
  /* Four controls on one phone row, each wide enough for the longest label it carries:
     country 86px, metric 88px, view 71px, and the reset on the width of its own word. */
@@ -154,3 +154,10 @@ body[data-sea-view=evidence] .workspace{display:grid}
 #countryNumbers .source-note{grid-column:1;grid-row:2;font-size:11px;font-weight:400;line-height:1.5;margin:0;min-width:0}
 #countryNumbers .source-note small{display:block}
 @media(max-width:700px){#countryNumbers .source-note{order:2;font-size:10px}}
+/* Leaflet's zoom and fade, for a reader who has asked for less motion. */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 16px fields (flat-controls.css) need 104px for the longest country, 106px for the longest metric and 84px
+   for the longest view. A 320px phone has no room for that: there a whole name beats avoiding iOS zoom. */
+@media(max-width:700px){.scope-tools{align-items:stretch;gap:3px;padding-inline:3px;grid-template-columns:minmax(0,107fr) minmax(0,109fr) minmax(0,86fr) max-content}.scope-tools select{height:100%!important}.scope-tools>#fitRegion{padding-inline:3px}}
+@media(min-width:351px) and (max-width:700px){html[lang=en] .scope-tools{grid-template-columns:minmax(0,102fr) minmax(0,96fr) minmax(0,89fr) max-content}}
+@media(max-width:350px){.scope-tools{grid-template-columns:minmax(86px,1fr) minmax(88px,1.2fr) minmax(71px,.9fr) max-content}.scope-tools select,.workspace-bar .search>select{font-size:12px!important}}

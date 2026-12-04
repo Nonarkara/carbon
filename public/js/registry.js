@@ -2,6 +2,7 @@
 // expected = developer's ex-ante estimate at registration; issued = credits TGO has certified. Province-level only.
 import {polygonsOf,polygonContains,probePoints} from './ledger.js';
 import {loadJSON} from './data-load.js';
+import {markThai} from './thai-lang.js';
 import {validRegistry,validProvinceGeometry} from './source-contracts.js';
 
 export function issuedProjectCount(projects){
@@ -64,7 +65,7 @@ ${nat?`<p class="hint">${esc(t('tverNationNote').replace('{m}',D.multi.projects)
 <p class="hint">${esc(t('tverDefs'))}</p></div>`);
     if(list.length)h.push(listHTML(list));else h.push(`<p class="hint">${esc(t('tverNone'))}</p>`);
     if(nat){h.push(portfolioHTML());h.push(marketHTML());}
-    return h.join('');
+    return th()?h.join(''):markThai(h.join(''));
   }
   // National portfolio analytics: what TGO wants to see at a glance — pipeline health, methodology coverage,
   // top developers, issuance timeline. Derived once from the snapshot; numbers reconcile with D.national.
