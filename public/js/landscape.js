@@ -89,7 +89,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   function fillPlaces(){
     const name=p=>getLang()==='th'?p.name_th:p.name_en,cur=$('#place').value;
     const opts=[...S.data.provinces].sort((a,b)=>name(a).localeCompare(name(b),getLang()));
-    $('#place').innerHTML=`<option value="TH">${esc(t('thailand'))}</option>`+opts.map(p=>`<option value="${p.pcode}">${esc(name(p))}</option>`).join('')+'<option value="box" hidden></option>';
+    $('#place').innerHTML=`<option value="TH">${esc(t('thailand'))}</option>`+opts.map(p=>`<option value="${p.pcode}">${esc(name(p))}</option>`).join('')+`<option value="box" hidden>${esc(t('selection'))}</option>`;
     $('#place').value=S.sel?.kind==='box'||S.sel?.kind==='boundary'?'box':cur||'TH';
   }
   const placeName=p=>p.pcode==='TH'?t('verdictNational'):getLang()==='th'?p.name_th:p.name_en;
@@ -250,12 +250,15 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   // ---- drawing a box: pointer events, touch-friendly; map panning paused while drawing ----
   const box={start:null,rect:null,pointer:null,second:false};
   function setDrawing(on){
+    if(on&&map.getContainer().classList.contains('measuring'))document.getElementById('measureDone').click();
     S.drawing=on;$('#drawBox').setAttribute('aria-pressed',String(on));$('#drawBox').textContent=t(on?'drawing':'drawBox');$('#pickArea').setAttribute('aria-pressed',String(on));$('#drawHint').hidden=!on;$('#drawPrompt').hidden=!on;
     map.getContainer().classList.toggle('drawing',on);on?map.dragging.disable():map.dragging.enable();
     if(on){onSelect();document.body.dataset.view='map';delete document.body.dataset.layers;map.invalidateSize();loadGrid().catch(()=>{});}
     else{box.start=null;box.rect?.remove();box.rect=null;box.pointer=null;}
   }
   const el=map.getContainer();
+  // The click a browser sends after the finger lifts belongs to the drawing, not to whatever control reappears under it.
+  el.addEventListener('click',e=>{if(Date.now()<suppressMapClickUntil){e.stopPropagation();e.preventDefault();}},true);
   el.addEventListener('pointerdown',e=>{if(!S.drawing||e.target.closest('.leaflet-control'))return;e.preventDefault();el.setPointerCapture(e.pointerId);box.pointer={x:e.clientX,y:e.clientY};box.second=!!box.start;if(!box.start){box.start=map.mouseEventToLatLng(e);box.rect=L.rectangle([box.start,box.start],{color:'#ffcc00',weight:2,dashArray:'4 4',fillOpacity:.05,interactive:false}).addTo(map);}});
   el.addEventListener('pointermove',e=>{if(S.drawing&&box.start)box.rect.setBounds([box.start,map.mouseEventToLatLng(e)]);});
   el.addEventListener('pointerup',e=>{

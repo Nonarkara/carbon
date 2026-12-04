@@ -86,5 +86,25 @@ try{
   assert.equal(attempts,2,'the map-view retry reloads the failed source exactly once');
   await page.close();
  }
+ // The same control on the screen it was made for: a phone, drawn by touch. The second corner lands where
+ // the measure button sits, because in English that tap opened the measuring tool and the box never finished.
+ for(const lang of ['th','en']){
+  const phone=await browser.newContext({viewport:{width:390,height:664},isMobile:true,hasTouch:true,serviceWorkers:'block'}),page=await phone.newPage();
+  let up=false;await page.route('**/data/ledger/grid.bin',r=>up?r.fulfill({status:200,body:grid}):r.fulfill({status:503,body:'outage'}));
+  await gotoRetry(page,target.base+`/?lang=${lang}`);
+  await page.waitForFunction(()=>/M/.test(document.querySelector('#kStock').textContent));
+  const corner=await page.locator('#measureBtn').evaluate(b=>{const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});
+  const m=await page.locator('#map').boundingBox();
+  await page.evaluate(()=>document.querySelector('#pickArea').click());await page.waitForTimeout(300);
+  const covered=await page.evaluate(()=>{const p=document.querySelector('#drawPrompt').getBoundingClientRect(),z=document.querySelector('.leaflet-control-zoom').getBoundingClientRect();return Math.min(p.right,z.right)-Math.max(p.left,z.left)>0&&Math.min(p.bottom,z.bottom)-Math.max(p.top,z.top)>0;});
+  assert.equal(covered,false,`${lang}: the drawing prompt covers the zoom buttons`);
+  await page.touchscreen.tap(m.x+m.width*.4,m.y+m.height*.45);await page.waitForTimeout(150);await page.touchscreen.tap(corner.x,corner.y);
+  const retry=page.locator('#mapStatus [data-retry-grid]');
+  await retry.waitFor({state:'visible',timeout:15000}).catch(()=>assert.fail(`${lang}: the second corner did not finish the box`));
+  assert.equal(await page.locator('#measurePanel').isVisible(),false,`${lang}: drawing a box opened the measuring tool`);
+  assert.ok((await page.locator('#place').evaluate(e=>e.selectedOptions[0].text)).trim(),`${lang}: the place selector is blank for a drawn area`);
+  up=true;await retry.tap();await page.waitForFunction(()=>/\d/.test(document.querySelector('#kStock').textContent));
+  await phone.close();
+ }
  console.log('PASS data recovery: critical source fail/retry, TH/EN grid fail/retry, optional outage/schema, shared transport, stale-selection protection, operable map-view recovery');
 }finally{await browser.close();await target.stop();}
