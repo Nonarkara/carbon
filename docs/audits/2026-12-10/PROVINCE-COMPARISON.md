@@ -12,6 +12,8 @@ Approved scope: [Province comparison](../../plans/PROVINCE_COMPARISON_2026-12-10
 
 GPT‑6.2 Astra independently reviewed the local candidate in Chromium in both languages at 390×844, 1024×768 and 1440×900. Final verdict **PASS**, with default and enlarged text, both outlines, all six A4 briefs, scope changes and null versus zero verified. The automated comparison suite also checks Letter printing and 360px touch.
 
+The first live review found a separate map-only defect. On both domains at `30c8530`, switching from the comparison to the map left a 340px map and 405px of empty space on a 390×844 screen. The phone/tablet grid now gives the stage the space from the hidden KPI row. The regression test measures the map after the actual button press and requires 60% of the viewport plus a bottom edge within 12px of navigation. Pair framing also accounts for the visible legend and caption.
+
 The first local performance comparison added about 13 KB of first-party response bodies to the Thailand route, about 0.6%. The new browser task measured 37–124 ms across the four local profiles from beginning both selections to verified results. The baseline required two separate ranking visits. The general page timings varied with load and tile conditions, so this is a laboratory observation. The Non-Slop source scan still lists existing baseline findings. The independent review measured the changed geometry directly.
 
 The five-person formative task, physical-device checks and reading a paper copy require participants or devices. Release execution and domain verification are recorded by the release runner.

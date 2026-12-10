@@ -383,7 +383,15 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     S.layer.eachLayer(layer=>{
       if(pair.includes(layer.feature.properties.pcode))bounds.extend(layer.getBounds());
     });
-    if(bounds.isValid())map.fitBounds(bounds,{padding:[24,24],animate:false});
+    if(!bounds.isValid())return;
+    const frame=map.getContainer().getBoundingClientRect();
+    const legend=$('#overlayLegend').getBoundingClientRect();
+    const caption=$('.map-caption').getBoundingClientRect();
+    map.fitBounds(bounds,{
+      paddingTopLeft:[24,Math.max(24,legend.bottom-frame.top+8)],
+      paddingBottomRight:[24,Math.max(24,frame.bottom-caption.top+8)],
+      animate:false,
+    });
   }
   function renderProvinceComparison({announce=false,frame=false}={}){
     const gfw=S.manifest.datasets.gfw;

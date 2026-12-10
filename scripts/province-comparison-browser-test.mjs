@@ -85,11 +85,15 @@ try{
     assert.deepEqual(await rows.locator('[data-pair-province]').evaluateAll(list=>list.map(e=>e.dataset.pairProvince)),codes.toReversed());
     await page.locator('#showProvincePairMap').click();
     assert.equal(await page.locator('#map path[stroke="#ffcc00"]').count(),2,'both provinces are outlined');
+    const map=await page.locator('#map').boundingBox();
+    assert.ok(map.width*map.height>=width*height*.6,`${width}px comparison map keeps the 60% floor`);
     if(width>1100){
-      const map=await page.locator('#map').boundingBox();
-      assert.ok(map.width*map.height>=width*height*.6,'the desktop comparison map keeps the 60% floor');
       assert.ok(map.y+map.height>=height-2,'the map extends to the bottom of the desktop grid');
+    }else{
+      const nav=await page.locator('.bottom-nav').boundingBox();
+      assert.ok(nav.y-(map.y+map.height)<=12,'the comparison map extends to the phone/tablet navigation');
     }
+    if(output)await page.screenshot({path:`${output}/comparison-map-${width}.png`});
     if(width<=1100)await page.locator('.bottom-nav [data-tab=carbon]').click();
     else await page.locator('#tabBody').evaluate(el=>el.scrollTop=0);
 
