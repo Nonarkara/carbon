@@ -47,9 +47,10 @@ html[lang=th] .world-rail .digest-news h3,html[lang=th] .world-rail .digest-tren
 .province-pair-fields label{display:grid;grid-template-columns:minmax(8ch,max-content) minmax(0,1fr);gap:8px;align-items:center}
 .province-choice{display:grid;min-width:0}
 .province-choice select,.province-choice-name{grid-area:1/1;min-width:0}
-.province-choice select{width:100%;height:100%;color:transparent;font:inherit}
+.province-choice select{width:100%;height:100%;appearance:none;color:transparent;font:inherit}
 .province-choice select option{color:var(--ink);background:var(--paper,#fff)}
 .province-choice-name{align-self:center;padding:5px 26px 5px 8px;overflow-wrap:anywhere;pointer-events:none}
+.province-choice::after{content:'';grid-area:1/1;place-self:center end;width:7px;height:7px;margin-inline-end:10px;border:solid var(--ink);border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
 .dashboard[data-provinces=open]:has(#provinceComparison:not([hidden])) :is(.kpis,.verdict){display:none}
 #provinceComparisonResult table{width:100%;border-collapse:collapse;margin-block-start:8px;text-align:start}
 #provinceComparisonResult th,#provinceComparisonResult td{padding:4px;border-bottom:1px solid var(--rule);text-align:start;vertical-align:middle}
