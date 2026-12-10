@@ -38,6 +38,33 @@ html[lang=th] .world-rail .digest-news h3,html[lang=th] .world-rail .digest-tren
 .world-rail .digest-trend .trend-dl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0 0;font-size:11px}
 .world-rail .digest-trend .trend-dl dd{margin:0;font-family:var(--num);text-align:right}
 .world-rail .digest-trend .hint{font-size:10px;color:var(--ink-low);margin:6px 0 0}
+.province-rank-actions{display:flex;flex-wrap:wrap;align-items:start;gap:6px 10px;margin:6px 0}
+.province-rank-actions p{margin:0;flex:1 1 14ch}
+.province-rank-actions p:empty{display:none}
+#provinceComparison .province-head{border-block-start:1px solid var(--rule);padding-block-start:6px;margin-block:6px}
+#provinceComparison h3{margin:0}
+.province-pair-fields{display:grid;gap:4px;container-type:inline-size}
+.province-pair-fields label{display:grid;grid-template-columns:minmax(8ch,max-content) minmax(0,1fr);gap:8px;align-items:center}
+.province-choice{display:grid;min-width:0}
+.province-choice select,.province-choice-name{grid-area:1/1;min-width:0}
+.province-choice select{width:100%;height:100%;color:transparent;font:inherit}
+.province-choice select option{color:var(--ink);background:var(--paper,#fff)}
+.province-choice-name{align-self:center;padding:5px 26px 5px 8px;overflow-wrap:anywhere;pointer-events:none}
+.dashboard[data-provinces=open]:has(#provinceComparison:not([hidden])) :is(.kpis,.verdict){display:none}
+#provinceComparisonResult table{width:100%;border-collapse:collapse;margin-block-start:8px;text-align:start}
+#provinceComparisonResult th,#provinceComparisonResult td{padding:4px;border-bottom:1px solid var(--rule);text-align:start;vertical-align:middle}
+#provinceComparisonResult th:last-child,#provinceComparisonResult td:last-child{text-align:end}
+#provinceComparisonResult td small{display:block}
+#provinceComparisonResult td b{font:600 1.25em/1.5 var(--num)}
+.province-pair-detail{border:0;background:transparent;color:var(--link,#1642b1);text-decoration:underline;padding:2px 0;min-height:28px;text-align:start;white-space:normal}
+#provinceComparisonResult p{margin:6px 0}
+.province-pair-actions{display:flex;flex-wrap:wrap;gap:4px;margin-block-start:6px}
+#provincePairStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(pointer:coarse){.province-pair-detail{min-height:36px}}
+@media(max-width:480px),(pointer:coarse){.province-choice select,.province-choice-name{font-size:max(1em,16px)}}
+@media(max-width:375px){.province-pair-fields label{grid-template-columns:1fr;gap:0}}
+@container (max-width:17em){.province-pair-fields label{grid-template-columns:1fr;gap:0}}
+
 /* Digest block in the carbon map ledger */
 .digest-market .tver-pipeline-bar{height:6px;background:var(--well-2);border:1px solid var(--rule-strong);margin:4px 0 8px}
 .digest-market .tver-pipeline-bar i{display:block;height:100%;background:var(--accent);min-width:1px}

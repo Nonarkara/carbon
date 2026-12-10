@@ -28,8 +28,10 @@ export function validProvinceGeometry(d){
  return d?.type==='FeatureCollection'&&Array.isArray(d.features)&&d.features.length===77&&new Set(d.features.map(f=>f.properties?.pcode)).size===77&&d.features.every(f=>/^TH\d{2}$/.test(f.properties?.pcode)&&text(f.properties.name_th)&&text(f.properties.name_en)&&geometry(f.geometry));
 }
 export function validProvinceLedger(d){
- const record=r=>r&&text(r.name_th)&&text(r.name_en)&&values(r,['area_ha','forest_area_ha','agb_mg','forest_agb_mg','forest_sd_mg','forest_var_mg2','forest_blockvar_mg2','fossil_c_t','fire_co2_t','gfw_removals_mg_co2','gfw_emissions_mg_co2e'])&&finite(r.gfw_net_mg_co2e);
- return d?.national?.pcode==='TH'&&record(d.national)&&Array.isArray(d.provinces)&&d.provinces.length===77&&new Set(d.provinces.map(p=>p.pcode)).size===77&&d.provinces.every(p=>/^TH\d{2}$/.test(p.pcode)&&record(p));
+ const record=r=>r&&text(r.name_th)&&text(r.name_en)&&values(r,['area_ha','forest_area_ha','agb_mg','forest_agb_mg','forest_sd_mg','forest_var_mg2','forest_blockvar_mg2','fossil_c_t','fire_co2_t','gfw_removals_mg_co2','gfw_emissions_mg_co2e']);
+ return d?.national?.pcode==='TH'&&record(d.national)&&finite(d.national.gfw_net_mg_co2e)&&
+   Array.isArray(d.provinces)&&d.provinces.length===77&&new Set(d.provinces.map(p=>p?.pcode)).size===77&&
+   d.provinces.every(p=>/^TH\d{2}$/.test(p?.pcode)&&record(p)&&(p.gfw_net_mg_co2e===null||finite(p.gfw_net_mg_co2e)));
 }
 export function validLedgerManifest(d){
  const g=d?.grid,ds=d?.datasets,c=d?.conversion,period=ds?.gfw?.period?.match(/^(\d{4})–(\d{4})$/);

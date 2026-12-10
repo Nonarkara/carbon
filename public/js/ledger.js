@@ -104,6 +104,9 @@ export function stockBand(agbMg,sdSumMg,varSumMg2,blockVarMg2){
   return {value:t,conservative:[Math.max(0,t-corr),t+corr],optimistic:[Math.max(0,t-ind),t+ind],central:blk==null?null:[Math.max(0,t-blk),t+blk]};
 }
 function row(id,value,unit,dataset,extra={}){return {id,value,unit,dataset,...extra};}
+export function annualForestNet(record,gfw){
+  return Number.isFinite(record?.gfw_net_mg_co2e)?record.gfw_net_mg_co2e/gfw.years:null;
+}
 // Assemble ledger rows from a province record or a grid sum. Missing inputs stay null, never zero.
 // minSideKm: shortest side of the selection. A dataset is greyed out when its cell is wider than that side.
 export function ledgerRows(src,datasets,{minSideKm}={}){
@@ -114,7 +117,7 @@ export function ledgerRows(src,datasets,{minSideKm}={}){
   if(src.gfw_removals_mg_co2!=null){
     rows.push(row('forest_removals',src.gfw_removals_mg_co2/years,'tCO2e/yr',d.gfw,{side:'absorb'}));
     rows.push(row('forest_emissions',src.gfw_emissions_mg_co2e/years,'tCO2e/yr',d.gfw,{side:'emit'}));
-    rows.push(row('forest_net',src.gfw_net_mg_co2e/years,'tCO2e/yr',d.gfw,{side:'net'}));
+    rows.push(row('forest_net',annualForestNet(src,d.gfw),'tCO2e/yr',d.gfw,{side:'net'}));
   }else rows.push(row('forest_flux',null,'tCO2e/yr',d.gfw,{side:'net',unavailable:'gridNotIngested'}));
   if(src.fire_co2_t!=null)rows.push(row('fire',src.fire_co2_t,'tCO2/yr',d.gfed,{side:'emit',byCategory:src.fire_c_t_groups||null,monthly:src.fire_c_t_monthly||null,tooCoarse:coarse(d.gfed.cellKm)}));
   if(src.fossil_c_t!=null)rows.push(row('fossil',src.fossil_c_t*C_TO_CO2,'tCO2/yr',d.odiac,{side:'emit',tooCoarse:coarse(d.odiac.cellKm)}));

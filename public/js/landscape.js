@@ -1,7 +1,7 @@
 import {createEvidenceTask} from './evidence-task.js';
 import {renderForestWatch,watchRecord,validWatch} from './forest-watch.js';
 // Carbon map lens: province / drawn box / project boundary → landscape ledger. Rendering only; arithmetic lives in ledger.js.
-import {readGrid,sumSelection,ledgerRows,polygonsOf,boxSideKm,bboxOf} from './ledger.js';
+import {readGrid,sumSelection,ledgerRows,polygonsOf,boxSideKm,bboxOf,annualForestNet} from './ledger.js';
 
 import {renderCalculations} from './selection-view.js';
 import {lossHTML,lossFigures,driverName} from './loss-view.js';
@@ -24,11 +24,15 @@ const ATMOS={
 const FLUX_CLASSES=[[-Infinity,'#1f5f4a'],[-1,'#5e9480'],[-.25,'#d9d6cc'],[.25,'#d39a6a'],[1,'#9c4a1a']]; // diverging, neutral midpoint
 const LOSS_CLASSES=[[0,'#f3efe0'],[.1,'#e3c89a'],[.25,'#cf9a5f'],[.5,'#a8602a'],[1,'#6a3210']]; // % of tree cover outside plantations lost per year
 const GROUP_ORDER=['forest','savanna_shrub_grass','cropland','deforestation','peat','other'];
+const RANK_LAYERS={fossil:'none',stock:'stock',net:'flux',tver:'tver',loss:'loss'};
 
-export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,onSelect=()=>{},onState}){
+export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,onSelect=()=>{},onOpenRanking=()=>{},onState}){
   const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const S={data:null,manifest:null,grid:null,gridPromise:null,sel:null,src:null,rows:[],layer:null,shape:null,overlay:null,atmos:null,drawing:false};
   const byCode=new Map();let watchData=null,watchStatus='loading';
+  const pairSelects=[$('#compareProvinceA'),$('#compareProvinceB')];
+  const comparison=$('#provinceComparison'),ranking=$('#provinceBrowser');
+  let pair=['',''],previousRankLayer=null;
   const kpiStatus=status=>['#kArea','#kStock','#kNet','#kFlows'].forEach(id=>$(id).dataset.status=status);kpiStatus('pending');
   const optionalStatus={watch:{state:'loading'},loss:{state:'loading'},stockYears:{state:'loading'},nfi:{state:'loading'}};
   const optionalPaths={watch:'data/gfw/watch.json',loss:'data/gfw/loss-years.json',stockYears:'data/cci/stock-years.json',nfi:'data/ledger/nfi-check.json'};
@@ -39,7 +43,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
       if(key==='watch'){watchData=data;watchStatus='ready';}else S[key]=data;
       optionalStatus[key]={state:'ready'};
     }catch(err){optionalStatus[key]={state:'unavailable',error:String(err.message||err)};if(key==='watch')watchStatus='unavailable';}
-    if(S.manifest)applyMetricLabels();if(S.src)render();
+    if(S.manifest){applyMetricLabels();if(key==='loss'&&!ranking.hidden&&comparison.hidden)refreshRanking();}if(S.src)render();
   }
   const watchReady=loadOptional('watch'),lossReady=loadOptional('loss');let suppressMapClickUntil=0;let selectionRevision=0;const selectionTask=createEvidenceTask();
   const applyMetricLabels=()=>{const ds=S.manifest?.datasets;if(!ds)return;
@@ -81,6 +85,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
       // At tablet width a panel opening or closing resizes the map; the frame must follow, or Thailand runs off its edge.
       let framedSize='';new ResizeObserver(([e])=>{const {width:w,height:h}=e.contentRect,key=`${w}:${h}`;if(key===framedSize||!w||!h)return;framedSize=key;
         if(innerWidth<768||innerWidth>1100)return;map.invalidateSize({pan:false});
+        if(!comparison.hidden&&pair.some(Boolean)){framePair();return;}
         if(S.sel?.kind==='national')fitThailand();else if(S.sel?.kind==='province')S.layer.eachLayer(l=>{if(l.feature.properties.pcode===S.sel.code)map.fitBounds(l.getBounds(),{padding:[30,30],animate:false});});}).observe(map.getContainer());
       fillPlaces();select({kind:'national',code:'TH'},false,false);setOverlay('stock');fitThailand();applyMetricLabels();
       registryReady.then(()=>{applyMetricLabels();if(S.src)render();});
@@ -103,7 +108,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   // user=false for the default selection made when data arrive: it must not pull the reader off another tab.
   async function select(sel,fit=true,user=true){
     if(!S.data||!S.manifest){message(getLang()==='th'?'ข้อมูลแผนที่ยังไม่พร้อม กดลองโหลดข้อมูลแผนที่อีกครั้ง แล้วเลือกพื้นที่ใหม่':'Map sources are not ready. Retry map data, then select the area again.');return false;}
-    const revision=++selectionRevision;selectionTask.cancel();if(user)onSelect();S.sel=sel;$('#provinceBrowser').hidden=true;delete document.body.dataset.provinces;if(S.shape){map.removeLayer(S.shape);S.shape=null;}
+    const revision=++selectionRevision;selectionTask.cancel();if(user)onSelect();S.sel=sel;closeRanking();if(S.shape){map.removeLayer(S.shape);S.shape=null;}
     if(user){const ms=$('#mapStatus');if(ms)ms.textContent='';}
     styleProvinces();
     // At tablet width the map stays beside the panel, so the view changes before the fit, or the fit frames the wrong size.
@@ -175,8 +180,9 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     const part=v=>!mega?fmt(v,0):Math.abs(v)>=1e6?oneDp.format(v/1e6):sig2.format(v/1e6);
     $('#kNet').textContent=net?.value==null?'—':!mega?fmt(net.value,0):`${Math.abs(net.value)>=1e6?fmt(net.value/1e6,2):sig2.format(net.value/1e6)} M`;
     // A bare minus can read as a loss, so the label line itself names the sign.
-    $('.kpis [data-i18n=kNet]').textContent=net?.value!=null?`${t(net.value<0?'netSink':'netSource')} · tCO₂e/${getLang()==='th'?'ปี':'yr'}`:t('kNet');
-    $('#kNetHint').textContent=net?.value!=null?t('gfwAverage').replace('{p}',S.manifest.datasets.gfw.period):t('gridNotIngested').split('.')[0];
+    const netLabel=net?.value==null?'kNet':net.value<0?'netSink':net.value>0?'netSource':'provincePairZero';
+    $('.kpis [data-i18n=kNet]').textContent=netLabel==='kNet'?t(netLabel):`${t(netLabel)} · tCO₂e/${getLang()==='th'?'ปี':'yr'}`;
+    $('#kNetHint').textContent=net?.value!=null?t('gfwAverage').replace('{p}',S.manifest.datasets.gfw.period):t(s.pcode?'provincePairMissing':'gridNotIngested').split('.')[0];
     if(rem){const token=(value,suffix='')=>Object.assign(document.createElement('span'),{className:'numeric-token',textContent:part(value)+suffix});$('#kFlows').replaceChildren(token(rem.value),'\u2009/\u2009',token(em.value,mega?' M':''));}else $('#kFlows').textContent='—';
     $('#kFlowsHint').textContent=rem?gfwTag:t('gridNotIngested').split('.')[0];
     $('#carbonVerdict').textContent=rem?t('verdictLine').replace('{n}',placeName(s)).replace('{r}',big(rem.value)).replace('{e}',big(em.value)):!s.area_ha?t('emptySelection'):stock?.tooCoarse?t('tooCoarseGrid'):t('verdictBox').replace('{s}',big(stock?.value));
@@ -192,7 +198,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     $('#ledger').querySelectorAll('[data-retry-source]').forEach(button=>button.onclick=()=>loadOptional(button.dataset.retrySource));
     const retryRegistry=$('#ledger [data-retry-registry]');if(retryRegistry)retryRegistry.onclick=()=>{retryRegistry.disabled=true;registry.retry().then(()=>{applyMetricLabels();render();}).catch(()=>render());};
     $('#selectionName').textContent=S.sel.kind==='province'||S.sel.kind==='national'?placeName(s):getLang()==='th'?'พื้นที่ที่เลือก':'Selected area';
-    $('#mapLabel').textContent=$('#selectionName').textContent;
+    updateMapLabel();
     $('#calculationTrace').innerHTML=renderCalculations({src:s,rows:S.rows,datasets:S.manifest.datasets,conv:S.manifest.conversion,t,fmt,esc,getLang,nfi:S.nfi})+(s.area_ha?lossHTML({data:S.loss,code:S.sel.kind==='national'?'TH':S.sel.kind==='province'?S.sel.code:null,lang:getLang(),fmt,esc})+stockHTML({data:S.stockYears,code:S.sel.kind==='national'?'TH':S.sel.kind==='province'?S.sel.code:null,lang:getLang(),fmt,esc,toCo2e:S.manifest.conversion.agb_to_co2e}):'');
     if(!$('#provinceBrowser').hidden)renderProvinces();
   }
@@ -216,9 +222,9 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     if(fl)h.push(line(t('rFlux'),'—','tCO₂e/yr',dsMeta(ds.gfw),t('gridNotIngested'),'unavailable'));
     h.push(`<h3 class="lside">${esc(t('emitSide'))}</h3>`);
     if(em)h.push(line(t('rEmissions'),big(em.value),'tCO₂e/yr',dsMeta(ds.gfw)));
-    if(net)h.push(line(t('rNet'),big(net.value),'tCO₂e/yr','GFW',net.value<0?(getLang()==='th'?'ค่าติดลบ = ป่าเป็นแหล่งดูดซับสุทธิ':'Negative = net forest sink'):''));
+    if(net)h.push(line(t('rNet'),big(net.value),'tCO₂e/yr','GFW',net.value==null?t('provincePairMissing'):net.value<0?t('provincePairSink'):'',net.value==null?'unavailable':''));
     const nat=S.data?.national;
-    if(net&&nat&&nat.gfw_net_mg_co2e!=null&&nat.area_ha&&s.area_ha){
+    if(net?.value!=null&&nat&&nat.gfw_net_mg_co2e!=null&&nat.area_ha&&s.area_ha){
       const selPerHa=s.gfw_net_mg_co2e/s.area_ha;const natPerHa=nat.gfw_net_mg_co2e/nat.area_ha;
       const diff=selPerHa-natPerHa;
       h.push(`<p class="hint">${t('refFlux')}: ${fmt(diff>=0?'+':'')}${fmt(diff,2)} ${t('perHa')} ${esc(t('refVsNational'))} (${fmt(natPerHa,2)} ${t('perHa')})</p>`);
@@ -255,7 +261,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     if(on&&map.getContainer().classList.contains('measuring'))document.getElementById('measureDone').click();
     S.drawing=on;$('#drawBox').setAttribute('aria-pressed',String(on));$('#drawBox').textContent=t(on?'drawing':'drawBox');$('#pickArea').setAttribute('aria-pressed',String(on));$('#drawHint').hidden=!on;$('#drawPrompt').hidden=!on;
     map.getContainer().classList.toggle('drawing',on);on?map.dragging.disable():map.dragging.enable();
-    if(on){onSelect();document.body.dataset.view='map';delete document.body.dataset.layers;map.invalidateSize();showMapWhole();loadGrid().catch(()=>{});}
+    if(on){onSelect();closeRanking();document.body.dataset.view='map';delete document.body.dataset.layers;map.invalidateSize();showMapWhole();loadGrid().catch(()=>{});}
     else{box.start=null;box.rect?.remove();box.rect=null;box.pointer=null;}
   }
   const el=map.getContainer();
@@ -285,37 +291,160 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     document.querySelectorAll('.bottom-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
   };
   $('#moreLayers').onclick=()=>{document.body.dataset.layers=document.body.dataset.layers==='open'?'closed':'open';$('#layerMore').open=true;setView('map');map.invalidateSize();};
-  const showMap=()=>{onSelect();setView('map');map.invalidateSize();};
+  const showMap=()=>{onSelect();closeRanking();setView('map');map.invalidateSize();};
   $('#showVegetation').onclick=()=>ready.then(()=>{showMap();document.querySelector('input[name=overlay][value=fnf]').checked=true;setOverlay('fnf');});
   $('#showAerosol').onclick=()=>{showMap();document.body.dataset.layers='open';$('#layerMore').open=true;$('#atmos').value=$('#atmos').value==='aod'?'':'aod';$('#atmosDate').value='';setAtmos();};
   function renderProvinces(){
     const metric=$('#provinceMetric').value,ds=S.manifest.datasets;
     const isTver=metric==='tver',isLoss=metric==='loss';
     const lossOf=p=>lossFigures(S.loss.provinces[p.pcode],S.loss.meta.years);
+    if(isLoss&&!S.loss){$('#provinceRanking').textContent='';return;}
     if(isLoss){const lang=getLang(),rows=S.data.provinces.map(p=>[p,lossOf(p)]).sort((a,b)=>b[1].rate-a[1].rate);
       const trend=f=>f.prior?`${f.recent>=f.prior?'▲':'▼'}${fmt(Math.abs(100*(f.recent-f.prior)/f.prior),0)}%`:'—';
       $('#provinceRanking').innerHTML=`<p class="hint">${esc(t('lossRankNote'))}</p>`+rows.map(([p,f])=>`<button class="province-row" data-province="${p.pcode}"><span>${esc(placeName(p))}</span><b>${f.rate.toFixed(2)}%</b><small>${fmt(f.recent,0)} ${lang==='th'?'เฮกตาร์/ปี':'ha/yr'} · ${trend(f)} · ${esc(driverName(f.topDriver[0],lang))} ${fmt(100*f.topDriver[1],0)}%</small></button>`).join('');
       $('#provinceRanking').querySelectorAll('button').forEach(b=>b.onclick=()=>select({kind:'province',code:b.dataset.province}));return;}
     const value=isTver?(p)=>registry.data()?.provinces?.[p.pcode]?.projects??null
       :metric==='stock'?p=>p.forest_agb_mg*S.manifest.conversion.agb_to_co2e
-      :metric==='net'?p=>p.gfw_net_mg_co2e/ds.gfw.years
+      :metric==='net'?p=>annualForestNet(p,ds.gfw)
       :p=>p.fossil_c_t*44/12;
     const unit=isTver?'projects':metric==='stock'?'tCO₂e':metric==='net'?'tCO₂e / yr':'tCO₂ / yr';
     const source=isTver?`TGO T-VER · FOR&AGR · ${registry.data()?.snapshot?.slice(0,10)||''}`
       :metric==='stock'?`CCI + JAXA · ${ds.cci.year}`
       :metric==='net'?`GFW · ${ds.gfw.period}`
       :`${ds.odiac.version} · ${ds.odiac.year}`;
-    const fmtVal=isTver?v=>v===null?'—':fmt(v,0):v=>fmt(v/1e6,2)+' M';
-    $('#provinceRanking').innerHTML=[...S.data.provinces].sort((a,b)=>value(b)-value(a)).map(p=>`<button class="province-row" data-province="${p.pcode}"><span>${esc(placeName(p))}</span><b>${fmtVal(value(p))}</b><small>${unit} · ${source} · ${esc(t('globalRef'))}</small></button>`).join('');
+    const fmtVal=v=>v===null?'—':isTver?fmt(v,0):fmt(v/1e6,2)+' M';
+    $('#provinceRanking').innerHTML=[...S.data.provinces].sort((a,b)=>(value(b)??-Infinity)-(value(a)??-Infinity)).map(p=>`<button class="province-row" data-province="${p.pcode}"><span>${esc(placeName(p))}</span><b>${fmtVal(value(p))}</b><small>${unit} · ${source} · ${esc(t('globalRef'))}</small></button>`).join('');
     $('#provinceRanking').querySelectorAll('button').forEach(b=>b.onclick=()=>select({kind:'province',code:b.dataset.province}));
   }
-  $('#openForestWatch').onclick=()=>Promise.all([ready,watchReady]).then(()=>{setDrawing(false);onSelect();$('#provinceBrowser').hidden=true;delete document.body.dataset.provinces;document.body.dataset.view='rail';$('#ledgerDetails').open=true;($('#ledger .forest-watch')||$('#ledger .watch-status'))?.scrollIntoView({block:'start'});});
-  const showOverlay=kind=>{document.querySelector(`input[name=overlay][value=${kind}]`).checked=true;setOverlay(kind);};
-  const openRanking=(metric,overlay)=>ready.then(()=>{setDrawing(false);onSelect();$('#provinceBrowser').hidden=false;document.body.dataset.provinces='open';document.body.dataset.view='rail';document.querySelectorAll('.bottom-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab==='carbon')));if(metric)$('#provinceMetric').value=metric;renderProvinces();showOverlay(overlay);$('#tabBody').scrollTop=0;});
-  $('#exploreProvinces').onclick=()=>openRanking(null,'flux');
-  $('#calculationTrace').addEventListener('click',e=>{if(e.target.closest('[data-loss-rank]'))openRanking('loss','loss');});
-  $('#provinceMetric').onchange=()=>{renderProvinces();if($('#provinceMetric').value==='loss')showOverlay('loss');};document.addEventListener('langchange',applyMetricLabels);
-  $('#closeProvinces').onclick=()=>{$('#provinceBrowser').hidden=true;delete document.body.dataset.provinces;};
+  $('#openForestWatch').onclick=()=>Promise.all([ready,watchReady]).then(()=>{setDrawing(false);onSelect();closeRanking();document.body.dataset.view='rail';$('#ledgerDetails').open=true;($('#ledger .forest-watch')||$('#ledger .watch-status'))?.scrollIntoView({block:'start'});});
+  function showOverlay(kind){
+    document.querySelector(`input[name=overlay][value=${kind}]`).checked=true;
+    setOverlay(kind);
+  }
+  function refreshRanking(){
+    const metric=$('#provinceMetric').value;
+    const unavailable=(metric==='tver'&&!registry.data())||(metric==='loss'&&!S.loss);
+    const notes={fossil:'rankBoundaries',stock:'rankStockDensity',net:'rankNetDensity'};
+    const note=unavailable?'rankLayerUnavailable':notes[metric];
+    $('#provinceMapNote').textContent=note?t(note):'';
+    renderProvinces();
+    const layer=unavailable?'none':RANK_LAYERS[metric];
+    if(S.overlayKind!==layer)showOverlay(layer);
+  }
+  function closeRanking(restore=true){
+    if(ranking.hidden)return;
+    ranking.hidden=true;
+    comparison.hidden=true;
+    $('#provinceRankControls').hidden=false;
+    delete document.body.dataset.provinces;
+    if(restore&&previousRankLayer&&S.overlayKind!==previousRankLayer)showOverlay(previousRankLayer);
+    else styleProvinces();
+    previousRankLayer=null;
+    updateMapLabel();
+    if(map.getContainer().clientWidth)map.invalidateSize({pan:false});
+  }
+  const openRanking=metric=>ready.then(()=>{
+    if(ranking.hidden)previousRankLayer=S.overlayKind;
+    setDrawing(false);
+    onSelect();
+    onOpenRanking();
+    ranking.hidden=false;
+    comparison.hidden=true;
+    $('#provinceRankControls').hidden=false;
+    document.body.dataset.provinces='open';
+    document.body.dataset.view='rail';
+    document.querySelectorAll('.bottom-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab==='carbon')));
+    if(metric)$('#provinceMetric').value=metric;
+    refreshRanking();
+    styleProvinces();
+    updateMapLabel();
+    $('#tabBody').scrollTop=0;
+    $('#provinceMetric').focus({preventScroll:true});
+  });
+  $('#exploreProvinces').onclick=()=>openRanking();
+  $('#calculationTrace').addEventListener('click',e=>{if(e.target.closest('[data-loss-rank]'))openRanking('loss');});
+  $('#provinceMetric').onchange=refreshRanking;
+  document.addEventListener('langchange',()=>{
+    applyMetricLabels();
+    if(!ranking.hidden){
+      if(comparison.hidden)refreshRanking();
+      else renderProvinceComparison();
+    }
+  });
+  $('#closeProvinces').onclick=()=>{closeRanking();$('#tabBody').focus();};
+
+  function updateMapLabel(){
+    const names=comparison.hidden?[]:pair.filter(Boolean).map(code=>placeName(byCode.get(code)));
+    $('#mapLabel').textContent=names.length?names.join(' / '):$('#selectionName').textContent;
+  }
+  function framePair(){
+    map.invalidateSize({pan:false});
+    const bounds=L.latLngBounds();
+    S.layer.eachLayer(layer=>{
+      if(pair.includes(layer.feature.properties.pcode))bounds.extend(layer.getBounds());
+    });
+    if(bounds.isValid())map.fitBounds(bounds,{padding:[24,24],animate:false});
+  }
+  function renderProvinceComparison({announce=false,frame=false}={}){
+    const gfw=S.manifest.datasets.gfw;
+    const provinces=[...S.data.provinces].sort((a,b)=>placeName(a).localeCompare(placeName(b),getLang()));
+    pairSelects.forEach((select,index)=>{
+      select.innerHTML=`<option value="">${esc(t('provinceChoose'))}</option>`+provinces.map(province=>
+        `<option value="${province.pcode}"${province.pcode===pair[1-index]?' disabled':''}>${esc(placeName(province))}</option>`
+      ).join('');
+      select.value=pair[index];
+      select.nextElementSibling.textContent=select.selectedOptions[0]?.textContent||'';
+    });
+    const complete=pair.every(Boolean);
+    $('#provincePairHelp').hidden=complete;
+    $('#provinceComparisonResult').hidden=!complete;
+    $('#provincePairRows').innerHTML=complete?pair.map(code=>{
+      const province=byCode.get(code),net=annualForestNet(province,gfw);
+      const result=net===null?'provincePairMissing':net<0?'provincePairSink':net>0?'provincePairEmitter':'provincePairZero';
+      const millions=net===null?null:Math.abs(net)/1e6;
+      const precision=millions>0&&millions<.01?{maximumSignificantDigits:2}:{minimumFractionDigits:2,maximumFractionDigits:2};
+      const rounded=new Intl.NumberFormat(getLang(),precision).format(millions);
+      const value=net===null?'—':`${net<0?'−':net>0?'+':''}${rounded}`;
+      return `<tr><th scope="row"><button type="button" class="province-pair-detail" data-pair-province="${code}">${esc(placeName(province))}</button></th><td><b>${esc(value)}</b><small>${esc(t(result))}</small></td></tr>`;
+    }).join(''):'';
+    $('#provincePairSource').textContent=`Global Forest Watch · ${gfw.version} · ${gfw.period} · ${t('provincePairPeriod')}`;
+    $('#provincePairMethod').href=`bible.html?lang=${getLang()}#forest-flux`;
+    $('#provincePairStatus').textContent=announce&&complete?t('provincePairUpdated'):'';
+    updateMapLabel();
+    styleProvinces();
+    if(frame&&map.getContainer().clientWidth)framePair();
+  }
+  $('#startProvinceComparison').onclick=()=>{
+    if(pair.every(code=>!code)&&S.sel?.kind==='province')pair[0]=S.sel.code;
+    comparison.hidden=false;
+    $('#provinceRankControls').hidden=true;
+    showOverlay('flux');
+    renderProvinceComparison({frame:true});
+    (pair[0]?pairSelects[1]:pairSelects[0]).focus();
+  };
+  $('#backToProvinceRanking').onclick=()=>{
+    comparison.hidden=true;
+    $('#provinceRankControls').hidden=false;
+    refreshRanking();
+    updateMapLabel();
+    styleProvinces();
+    $('#startProvinceComparison').focus();
+  };
+  pairSelects.forEach((select,index)=>select.onchange=()=>{
+    pair[index]=select.value;
+    renderProvinceComparison({announce:true,frame:true});
+  });
+  $('#swapProvincePair').onclick=()=>{pair.reverse();renderProvinceComparison({announce:true});};
+  $('#showProvincePairMap').onclick=()=>{
+    setView('map');
+    framePair();
+    map.getContainer().focus({preventScroll:true});
+  };
+  $('#provincePairRows').onclick=e=>{
+    const button=e.target.closest('[data-pair-province]');
+    if(button)select({kind:'province',code:button.dataset.pairProvince}).then(()=>$('#tabBody').focus());
+  };
+  $('#printProvincePair').onclick=()=>window.print();
   $('#nationalView').onclick=()=>select({kind:'national',code:'TH'});
   $('#useBoundary').onclick=()=>{const b=getBoundary();if(!b){message(t('noBoundaryYet'));return;}const polygons=polygonsOf(b.geojson);select({kind:'boundary',polygons,geojson:b.geojson,box:null}).catch(err=>message(String(err.message||err)));};
   $('#place').addEventListener('change',()=>{setDrawing(false);const v=$('#place').value;if(v==='TH')select({kind:'national',code:'TH'});else if(byCode.has(v))select({kind:'province',code:v});});
@@ -325,15 +454,20 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   // One place decides province styling: selection outline plus, when chosen, the flux choropleth.
   function styleProvinces(){
     if(!S.layer)return;
-    const flux=S.overlayKind==='flux',tver=S.overlayKind==='tver'&&!!registry.data(),loss=S.overlayKind==='loss'&&!!S.loss,years=S.manifest.datasets.gfw.years;
+    const flux=S.overlayKind==='flux',tver=S.overlayKind==='tver'&&!!registry.data(),loss=S.overlayKind==='loss'&&!!S.loss;
+    const gfw=S.manifest.datasets.gfw;
     S.layer.setStyle(f=>{
-      const sel=f.properties.pcode===S.sel?.code,p=byCode.get(f.properties.pcode);
-      const vflux=p.gfw_net_mg_co2e/p.area_ha/years;
+      const code=f.properties.pcode,p=byCode.get(code);
+      const sel=comparison.hidden?code===S.sel?.code:pair.includes(code);
+      const net=annualForestNet(p,gfw),vflux=net===null||!p?.area_ha?null:net/p.area_ha;
       const vTver=(registry.data()?.provinces?.[f.properties.pcode]?.projects)||0;
       const vLoss=loss?lossFigures(S.loss.provinces[f.properties.pcode],S.loss.meta.years).rate:0;
-      const fillColor=loss?[...LOSS_CLASSES].reverse().find(([lo])=>vLoss>=lo)[1]:tver?[...TVER_CLASSES].reverse().find(([lo])=>vTver>=lo)[1]:flux?[...FLUX_CLASSES].reverse().find(([lo])=>vflux>=lo)[1]:undefined;
+      const fillColor=loss?[...LOSS_CLASSES].reverse().find(([lo])=>vLoss>=lo)[1]:tver?[...TVER_CLASSES].reverse().find(([lo])=>vTver>=lo)[1]:flux&&vflux!==null?[...FLUX_CLASSES].reverse().find(([lo])=>vflux>=lo)[1]:undefined;
       return {color:sel?'#ffcc00':(flux||tver||loss)?'#1b2140':'#f6f4ec',weight:sel?3:.6,opacity:sel?1:(flux||tver||loss)?.6:.45,
-        fillOpacity:(flux||tver||loss)?.75:0,fillColor};
+        fillOpacity:fillColor ? .75 : 0,fillColor};
+    });
+    if(!comparison.hidden)S.layer.eachLayer(layer=>{
+      if(pair.includes(layer.feature.properties.pcode))layer.bringToFront();
     });
   }
   function setOverlay(kind){
@@ -353,7 +487,11 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     }else legend('');
   }
   const swatches=(items,title)=>`<b>${esc(title)}</b>`+items.map(([c,l])=>`<span><i style="background:${c}"></i>${esc(l)}</span>`).join('');
-  document.querySelectorAll('input[name=overlay]').forEach(i=>i.addEventListener('change',()=>Promise.all([ready,lossReady]).then(()=>setOverlay(i.value))));
+  document.querySelectorAll('input[name=overlay]').forEach(i=>i.addEventListener('change',()=>Promise.all([ready,lossReady]).then(()=>{
+    if(!i.checked)return;
+    closeRanking(false);
+    setOverlay(i.value);
+  })));
 
   const iso=d=>d.toISOString().slice(0,10);
   function setAtmos(){
@@ -387,5 +525,5 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     const body=S.rows.map(r=>[r.id,r.value??'',r.unit,r.dataset.name,r.dataset.version||'',r.dataset.year||r.dataset.period||'',r.central?.[0]??'',r.central?.[1]??'',r.conservative?.[0]??'',r.conservative?.[1]??'',r.optimistic?.[0]??'',r.optimistic?.[1]??'',r.unavailable||(r.tooCoarse?'below-dataset-resolution':'')]);
     download('carbon-ledger.csv','﻿'+[head,...body].map(x=>x.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');};
 
-  return {ready,select,fitThailand,clearProjectSelection:()=>{if(S.sel?.kind==='boundary')select({kind:'national',code:'TH'},false,false);},render:()=>{if(S.data){fillPlaces();render();if(S.overlayKind)setOverlay(S.overlayKind);}if(S.atmos)$('#atmosNote').textContent=t(ATMOS[$('#atmos').value].note);},invalidate:()=>{},setDigestBars:fn=>{digestBars=fn;if(S.data)render();}};
+  return {ready,select,fitThailand,closeRanking,clearProjectSelection:()=>{if(S.sel?.kind==='boundary')select({kind:'national',code:'TH'},false,false);},render:()=>{if(S.data){fillPlaces();render();if(S.overlayKind)setOverlay(S.overlayKind);}if(S.atmos)$('#atmosNote').textContent=t(ATMOS[$('#atmos').value].note);},invalidate:()=>{},setDigestBars:fn=>{digestBars=fn;if(S.data)render();}};
 }

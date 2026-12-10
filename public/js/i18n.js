@@ -12,6 +12,32 @@ Object.assign(strings.th,{searchPlace:'ค้นหาสถานที่',sea
 Object.assign(strings.en,{searchPlace:'Search place',searchHint:'Type province, city or place',searchResult:'Search results',measure:'Measure distance & area',measureFinish:'Done',measureClear:'Clear',measureDistance:'Distance',measureArea:'Area',measureKm:'km',measureHa:'rai',measureSqm:'sq m',urban:'Cities & built-up',city:'City',district:'District',population:'Population',builtUp:'Built-up area',urbanNote:'Built-up extent from public settlement data · orientation only, not measured carbon',shareLink:'Share this location',shareCopied:'Copied',refFlux:'vs national average',refVsNational:'vs national average'});
 Object.assign(strings.en,{saveProject:'Save draft',openProject:'Open project',projectFileHelp:'Private JSON file · 16 MB maximum. Save before leaving; drafts reopen without a result. Assessment JSON exports are recalculated.'});
 Object.assign(strings.th,{saveProject:'บันทึกฉบับร่าง',openProject:'เปิดโครงการ',projectFileHelp:'ไฟล์ JSON ส่วนตัว · ไม่เกิน 16 MB บันทึกก่อนออก ฉบับร่างเปิดโดยยังไม่คำนวณ ส่วนไฟล์ผลประเมินจะคำนวณใหม่'});
+Object.assign(strings.en,{
+ compareProvinces:'Compare forest net flux',provinceBackToRanking:'Ranking',provinceFirst:'First',provinceSecond:'Second',
+ provinceColumn:'Province',provinceChoose:'Choose a province',provinceAnnualTotal:'Annual total · million tCO₂e/yr',
+ provincePairHelp:'Choose two provinces to compare modeled forest flux.',
+ provincePairMeaning:'Negative means forests absorbed more than they emitted. Positive means they emitted more. Credit claims require project and registry evidence.',
+ provincePairMethod:'Equation and source notes',provincePairMap:'Show both on map',provincePairSwap:'Swap',provincePairPrint:'Print brief',
+ provincePairSink:'Net sink',provincePairEmitter:'Net source',provincePairZero:'Zero net flux',provincePairMissing:'Unavailable',
+ provincePairUpdated:'Comparison updated',provincePairPeriod:'annual mean',
+ rankBoundaries:'Map shows province boundaries. The ranking shows territorial fossil CO₂.',
+ rankLayerUnavailable:'Data layer unavailable. The map shows province boundaries.',
+ rankNetDensity:'Map colours show net flux per hectare of province land. The list shows province totals.',
+ rankStockDensity:'Map colours show carbon per forest hectare. The list shows province totals.',
+});
+Object.assign(strings.th,{
+ compareProvinces:'เทียบคาร์บอนสุทธิของป่า',provinceBackToRanking:'อันดับ',provinceFirst:'จังหวัดแรก',provinceSecond:'จังหวัดที่สอง',
+ provinceColumn:'จังหวัด',provinceChoose:'เลือกจังหวัด',provinceAnnualTotal:'ยอดรายปี · ล้าน tCO₂e/ปี',
+ provincePairHelp:'เลือกสองจังหวัดเพื่อเทียบค่าคาร์บอนสุทธิของป่าจากแบบจำลอง',
+ provincePairMeaning:'ค่าลบคือป่าดูดซับมากกว่าที่ปล่อย ค่าบวกคือปล่อยมากกว่าที่ดูดซับ การอ้างเครดิตต้องมีหลักฐานโครงการและทะเบียน',
+ provincePairMethod:'สมการและที่มาของข้อมูล',provincePairMap:'ดูสองจังหวัดบนแผนที่',provincePairSwap:'สลับ',provincePairPrint:'พิมพ์สรุป',
+ provincePairSink:'ดูดซับสุทธิ',provincePairEmitter:'ปล่อยสุทธิ',provincePairZero:'สุทธิเป็นศูนย์',provincePairMissing:'ข้อมูลไม่พร้อม',
+ provincePairUpdated:'อัปเดตผลเปรียบเทียบแล้ว',provincePairPeriod:'ค่าเฉลี่ยรายปี',
+ rankBoundaries:'แผนที่แสดงขอบเขตจังหวัด รายการนี้แสดงการปล่อย CO₂ จากฟอสซิลในพื้นที่',
+ rankLayerUnavailable:'ชั้นข้อมูลไม่พร้อม แผนที่แสดงขอบเขตจังหวัด',
+ rankNetDensity:'สีบนแผนที่แสดงค่าสุทธิต่อเฮกตาร์ของพื้นที่จังหวัด รายการแสดงยอดรวมแต่ละจังหวัด',
+ rankStockDensity:'สีบนแผนที่แสดงคาร์บอนต่อเฮกตาร์ของพื้นที่ป่า รายการแสดงยอดรวมแต่ละจังหวัด',
+});
 let lang=typeof location!=='undefined'&&new URLSearchParams(location.search).get('lang')==='en'?'en':'th';
 export const getLang=()=>lang;
 export const t=k=>strings[lang][k]||k;

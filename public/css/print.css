@@ -22,6 +22,15 @@ thead{display:table-header-group}
 .leaflet-tile-pane{display:none}
 .dashboard .stage .rail{display:block!important;width:auto!important;border:0}
 .dashboard .stage .world-rail{display:none!important}
+/* A province brief only presents public comparison evidence. */
+.dashboard[data-provinces=open]:not([data-about]):has([data-panel=carbon]:not([hidden]) #provinceComparisonResult:not([hidden])):has(#provinceComparison:not([hidden])){
+ & > :not(.stage), & .stage .map-wrap, & .rail>.tabs,
+ & [data-panel=carbon] > :not(#provinceBrowser), & #provinceBrowser > :not(#provinceComparison),
+ & #provinceComparison .province-pair-fields, & #provinceComparison .province-pair-actions{display:none!important}
+ & #provinceComparison{break-inside:avoid}
+ & #provinceComparison .province-pair-detail{display:inline!important;color:black;text-decoration:none;padding:0;min-height:0;font:inherit}
+ & #provincePairMethod::after{content:" · carbon.nonarkara.org/" attr(href);font-size:9pt;overflow-wrap:anywhere}
+}
 /* Eleven countries by eleven measures needs the long side of the sheet. */
 @page wide{size:landscape}
 .comparison,body:has(#regionalComparison)>footer{page:wide}body main .research-route{display:none!important}

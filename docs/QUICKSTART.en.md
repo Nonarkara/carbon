@@ -10,12 +10,12 @@ Pick the result you need. No account or API key is needed for these steps. Keep 
 
 ## Compare provinces · about 1 minute
 
-1. [Open the map](https://carbon.nonarkara.org/?lang=en). Press **Explore 77 provinces** at the top.
-2. Choose the quantity in the list: fossil emissions, forest stock, or annual forest net. These answer different questions.
-3. Select a province. You can also type/select its name in the top province selector.
-4. Read the result on the right (**Carbon** on a phone). Each equation shows the actual inputs, result, unit and source year.
+1. [Open the Thailand map](https://carbon.nonarkara.org/?lang=en). Choose **Explore 77 provinces**. On a phone, open **Tools** first.
+2. Choose **Compare forest net flux**, then select two provinces. Try **Kanchanaburi** and **Surat Thani**. The table shows the modeled annual totals, what their signs mean and the period they cover.
+3. Press **Show both on map** to see the outlined provinces. The map colours show flux per hectare of province land. The table shows whole-province totals. On a phone, tap **Carbon** to return to the table.
+4. Choose **Print brief** to print in the language you are using. Open **Equation and source notes** to check how the model’s period total becomes an annual mean. Select a province name in the table to open its full calculation.
 
-**You are done when:** the province name appears above the equations. **All Thailand** returns to the national result. To compare another province, press **Explore 77 provinces** again.
+**You are done when:** you can name the modeled net sink and net source, tell someone the observation period, and point them to the source. Use **Ranking** to return to the list and explore other quantities.
 
 |What you see|What it means|
 |---|---|
