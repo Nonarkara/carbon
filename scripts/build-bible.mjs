@@ -11,6 +11,8 @@ const market=creditMarket;
 const seaSnapshot=creditSnapshot;
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const manifest=await read('public/data/ledger/manifest.json'),province=await read('public/data/ledger/provinces.json'),registry=await read('public/data/tgo/tver-forestry.json'),version=await read('public/version.json');
+const forestWatch=await read('public/data/gfw/watch.json');
+chapters.find(chapter=>chapter.id==='forest-watch').reviewed=forestWatch.retrievedAt.slice(0,10);
 const source=(name,url,detail='')=>({name,url,detail});
 const audit=await read('public/data/scientific-audit.json');
 const reports={en:await readFile('docs/ACADEMIC_AUDIT.en.md','utf8'),th:await readFile('docs/ACADEMIC_AUDIT.th.md','utf8')};
@@ -27,8 +29,8 @@ const sources={
  'impact-coral':source('USGS · Fire coral bleaching 2014','https://commons.wikimedia.org/wiki/File:Fire_Coral_Bleaching.jpg','Individual file: US government work / public-domain mark · checked 2026-10-07'),
  'artifact-register':source('Downloadable artifact provenance register','data/bible-artifacts.json','Individual rights, dates, unchanged downloaded bytes and SHA-256'),
  'usgs-rights':source('USGS · Copyrights and credits','https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits','Check individual media; no agency endorsement'),
- 'gfw-watch':source('GFW integrated deforestation alerts · v20261125','data/gfw/watch.json','2026-10-26–2026-11-24 · hectares · tree-cover mask 2022 · raw SHA-256'),
- 'gfw-alert-method':source('GFW / GNW alert metadata · UMD/GLAD + WUR','https://data-api.globalforestwatch.org/dataset/gfw_integrated_alerts','10 m integrated grid; GLAD-L resampled from 30 m · CC BY 4.0 · accessed 2026-11-25'),
+ 'gfw-watch':source(`GFW integrated deforestation alerts · ${forestWatch.version}`,'data/gfw/watch.json',`${forestWatch.dates[0]}–${forestWatch.dates.at(-1)} · hectares · tree-cover mask 2022 · raw SHA-256`),
+ 'gfw-alert-method':source('GFW / GNW alert metadata · UMD/GLAD + WUR',forestWatch.metadata,`10 m integrated grid; GLAD-L resampled from 30 m · CC BY 4.0 · accessed ${forestWatch.retrievedAt.slice(0,10)}`),
  'audit-data':source('Executed scientific diagnostics · 2026-10-02','data/scientific-audit.json','Hypothetical sensitivities + deployed input SHA-256; not field accuracy'),
  'source-review':source('Targeted scientific source review','https://github.com/Nonarkara/carbon/blob/main/research/scientific-sources.json','Accessed 2026-10-02 · source age · contrary evidence · limitations'),
  gfoi:source('GFOI biomass-map guidance 2025 v1.1','https://www.reddcompass.org/mgd/resources/GFOI_BiomassMaps_Guidance-20251022.pdf','Chapter 2; Chapter 3 table · state of practice, not a ban on research'),

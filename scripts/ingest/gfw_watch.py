@@ -3,6 +3,7 @@ Usage: python3 scripts/ingest/gfw_watch.py --date 2026-10-05
 """
 import argparse, csv, datetime as dt, hashlib, io, json, urllib.parse, urllib.request
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 API = 'https://data-api.globalforestwatch.org/dataset/'
 DATASET = 'gadm__integrated_alerts__adm1_daily_alerts'
@@ -10,9 +11,18 @@ DATASET = 'gadm__integrated_alerts__adm1_daily_alerts'
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--date', required=True, help='Pinned dataset date, YYYY-MM-DD')
-    end = dt.date.fromisoformat(parser.parse_args().date)
+    parser.add_argument('--output', type=Path, help='Stage a candidate file outside the public directory')
+    args = parser.parse_args()
+    end = dt.date.fromisoformat(args.date)
     start = end - dt.timedelta(days=30)
     version = 'v' + end.strftime('%Y%m%d')
+    published = Path('public/data/gfw/watch.json')
+    previous = json.loads(published.read_text()) if published.is_file() else None
+    if args.output and args.output.resolve() == published.resolve():
+        parser.error('Stage the candidate outside the published file')
+    if previous and args.output and end <= dt.date.fromisoformat(previous['window']['endExclusive']):
+        print(f'{version}: coverage does not advance published {previous["version"]}; no candidate written')
+        return
     sql = ("select adm1, gfw_integrated_alerts__date as date, gfw_integrated_alerts__confidence as confidence, "
            "sum(alert__count) as pixels, sum(alert_area__ha) as area_ha from data where iso='THA' "
            f"and is__tree_cover_2022=true and gfw_integrated_alerts__date >= '{start}' "
@@ -54,10 +64,12 @@ def main():
     with urllib.request.urlopen(country_url, timeout=180) as response:
         country_raw = response.read()
     country = list(csv.DictReader(io.StringIO(country_raw.decode())))
+    confidence = [row['confidence'] for row in country]
+    assert len(confidence) == len(set(confidence)) and set(confidence) <= set(levels), 'Unexpected country confidence levels'
     for level in levels:
         row = next((r for r in country if r['confidence'] == level), {'area_ha': 0, 'pixels': 0})
-        assert abs(float(row['area_ha']) - national['area_ha'][level]) < 1e-6
-        assert int(row['pixels']) == national['pixels'][level]
+        assert abs(float(row['area_ha']) - national['area_ha'][level]) < 1e-6, f'Country area mismatch: {level}'
+        assert int(row['pixels']) == national['pixels'][level], f'Country pixel mismatch: {level}'
     retrieved = dt.datetime.now(dt.timezone.utc).isoformat()
     rawdir = Path('research/raw/landscape/gfw-watch'); rawdir.mkdir(parents=True, exist_ok=True)
     (rawdir/f'{version}.csv').write_bytes(raw)
@@ -80,9 +92,20 @@ def main():
                 'Province context only; no parcel allocation, carbon conversion or credit deduction.']}
     (rawdir/f'{version}-metadata.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2))
     (rawdir/f'{version}-request.json').write_text(json.dumps(result, ensure_ascii=False, indent=2))
-    out = Path('public/data/gfw'); out.mkdir(parents=True, exist_ok=True)
-    (out/'watch.json').write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':'))+'\n')
+    out = args.output or published
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=out.parent, mode='w', encoding='utf-8', delete=False) as handle:
+        temporary = Path(handle.name)
+    try:
+        temporary.write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf-8')
+        temporary.replace(out)
+    finally:
+        temporary.unlink(missing_ok=True)
     print(version, len(rows), 'source rows;', round(sum(national['area_ha'].values()), 2), 'ha recorded alerts')
+    if previous:
+        print(f'Coverage: {previous["dates"][0]}–{previous["dates"][-1]} → {dates[0]}–{dates[-1]}')
+        for level in levels:
+            print(f'{level}: {previous["national"]["area_ha"][level]:.2f} → {national["area_ha"][level]:.2f} ha (different coverage windows)')
 
 if __name__ == '__main__':
     main()

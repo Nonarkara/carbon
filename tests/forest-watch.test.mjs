@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {watchRecord,priorityArea,validWatch,renderForestWatch} from '../public/js/forest-watch.js';
+import {watchRecord,priorityArea,validWatch,renderForestWatch,watchCoverageAge} from '../public/js/forest-watch.js';
 const data=JSON.parse(readFileSync('public/data/gfw/watch.json'));
 const provinces=JSON.parse(readFileSync('public/data/ledger/provinces.json')).provinces;
 test('GFW dated mask, version, source and all 77 province identities travel together',()=>{
- assert.equal(data.version,'v20261125');assert.equal(data.window.days,30);assert.equal(data.mask,'is__tree_cover_2022=true');
+ assert.equal(data.version,'v'+data.window.endExclusive.replaceAll('-',''));assert.equal(data.window.days,30);assert.equal(data.mask,'is__tree_cover_2022=true');
  assert.equal(data.dates[0],data.window.start);assert.ok(data.dates.at(-1)<data.window.endExclusive);
  assert.equal(data.dates.length,30);assert.equal(new Set(data.dates).size,30);
  assert.match(data.rawSha256,/^[a-f0-9]{64}$/);assert.equal(data.licence,'CC BY 4.0');
@@ -36,3 +36,18 @@ test('TH/EN context renders real values, table, five province actions and bounda
 });
 
 test('Malformed optional data is rejected before it reaches the ledger',()=>{assert.ok(validWatch(data));assert.ok(!validWatch({}));const d=structuredClone(data);d.national.daily_ha[0]=null;assert.ok(!validWatch(d));});
+
+test('Coverage age counts the final covered day against the Thai calendar',()=>{
+ const earlier={dates:['2026-11-24']};
+ const now=new Date('2026-12-12T17:00:00Z');
+ assert.equal(watchCoverageAge(earlier,now),19);
+ assert.equal(watchCoverageAge(earlier,new Date('2026-12-12T16:59:59Z')),18);
+ assert.equal(watchCoverageAge({dates:['2026-12-13']},now),0);
+ assert.equal(watchCoverageAge({dates:['2026-12-14']},now),-1);
+ assert.equal(watchCoverageAge({dates:['2026-02-30']},now),null);
+ const fmt=String,esc=String;
+ for(const [lang,label] of [['th','ข้อมูลสิ้นสุดเมื่อ 19 วันที่แล้ว'],['en','Coverage ended 19 days ago']]){
+  const html=renderForestWatch({...data,...earlier},'TH',{lang,fmt,esc,provinces,now});
+  assert.ok(html.includes(label));
+ }
+});

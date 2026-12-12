@@ -242,16 +242,15 @@ add('forest-watch','forest','Forest Watch: alerts are a reason to investigate','
 
 High confidence means a source system has repeated evidence; highest means multiple systems detected change. These are categories, not probabilities to multiply by carbon stock. The integrated grid is 10 m, with Landsat alerts resampled from 30 m. We use the older integrated deforestation-alert summary, not the newer global vegetation-disturbance layer.
 
-The pinned **v20261125** summary covers **26 October–24 November 2026**, filtered to its **tree-cover 2022 mask**. It is a snapshot. Sensor coverage, clouds and retrospective confidence changes affect detections; alert date need not equal event date. A zero means no record in this query.
+Read the version and observation window under **Evidence for this chapter**. The dated snapshot uses the **tree-cover 2022 mask**. Sensor coverage, clouds and retrospective confidence changes affect detections. The latest recorded alert can precede the end of the window. A zero means no record in this query.
 
 **What to do next:** inspect recent imagery, visit the location, record the affected boundary and cause, then apply the project's prescribed monitoring method. Never turn alert hectares into emissions or lost credits by multiplying by a province average. Drawn areas have no alert calculation here. JSON export preserves the snapshot and confidence breakdown; CSV remains the separate carbon ledger.`, `เลือก **ประเทศไทย** หรือจังหวัดบนแผนที่ แล้วอ่านส่วน **เฝ้าดูป่า** ซึ่งแสดงพื้นที่แจ้งเตือนใน 30 วัน แยกความเชื่อมั่นเบื้องต้น สูง และสูงสุด ตัวเลขหลักรวมสูงกับสูงสุด ส่วนกราฟรายวันรวมทั้งสามระดับ กดชื่อจังหวัดในรายการระดับประเทศเพื่อเริ่มตรวจสอบ
 
 ความเชื่อมั่นสูงหมายถึงระบบต้นทางมีหลักฐานซ้ำ สูงสุดหมายถึงหลายระบบตรวจพบการเปลี่ยนแปลง เป็นหมวดหลักฐาน ไม่ใช่ความน่าจะเป็นสำหรับคูณคาร์บอนสะสม กริดรวมขนาด 10 เมตรมีข้อมูล Landsat ที่ปรับจาก 30 เมตร เราใช้ชุดแจ้งเตือนการสูญเสียเรือนยอดเดิม ไม่ใช่ชั้นการรบกวนพืชพรรณทั่วโลกรุ่นใหม่
 
-รุ่น **v20261125** ครอบคลุม **26 ตุลาคม–24 พฤศจิกายน 2026** กรองด้วย **หน้ากากเรือนยอดปี 2022** เป็นข้อมูล ณ วันที่ ไม่ใช่ข้อมูลสด เมฆ ขอบเขตเซนเซอร์ และการแก้ระดับความเชื่อมั่นย้อนหลังมีผลต่อการตรวจพบ วันที่แจ้งเตือนอาจไม่ใช่วันเกิดเหตุ ศูนย์หมายถึงไม่มีรายการในคำค้นนี้
+ดูรุ่นและช่วงสังเกตใน **หลักฐานของบทนี้** ชุดข้อมูลนี้กรองด้วย **หน้ากากเรือนยอดปี 2022** เมฆ ขอบเขตเซนเซอร์ และการปรับระดับความเชื่อมั่นย้อนหลังมีผลต่อการตรวจพบ วันที่แจ้งเตือนล่าสุดอาจมาก่อนวันสิ้นสุดช่วงข้อมูล ศูนย์หมายถึงไม่มีรายการในคำค้นนี้
 
 **ทำอะไรต่อ:** ตรวจภาพล่าสุด ลงพื้นที่ บันทึกขอบเขตและสาเหตุ แล้วใช้วิธีติดตามที่โครงการกำหนด อย่านำเฮกตาร์แจ้งเตือนคูณค่าเฉลี่ยคาร์บอนจังหวัดเพื่ออ้างปริมาณปล่อยหรือเครดิตที่สูญเสีย พื้นที่ที่วาดไม่มีการคำนวณแจ้งเตือนในระบบนี้ ส่งออก JSON เพื่อเก็บรุ่นและระดับความเชื่อมั่น ส่วน CSV ยังคงเป็นบัญชีคาร์บอนแยกต่างหาก`,['gfw-watch','gfw-alert-method'],['Dated satellite detections','Confidence + province context','Imagery and field investigation','Method-specific monitoring evidence'],['การตรวจพบจากดาวเทียมพร้อมวันที่','ความเชื่อมั่น + บริบทจังหวัด','ตรวจภาพและลงพื้นที่','หลักฐานตามวิธีติดตามของโครงการ'],['number-passport']);
-chapters.find(c=>c.id==='forest-watch').reviewed='2026-11-25';
 
 chapters.push(...designChapters);
 

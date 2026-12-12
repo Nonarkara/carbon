@@ -7,6 +7,7 @@ import {gotoRetry} from './lib/browser-nav.mjs';
 const snapshot=JSON.parse(await readFile('public/data/gfw/watch.json','utf8'));
 const base=(await measurementTarget()).base;
 const browser=await chromium.launch();const page=await browser.newPage();
+await page.clock.setFixedTime(new Date(Date.parse(snapshot.dates.at(-1))+2*864e5));
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await mkdir('test-results',{recursive:true});
 for(const lang of ['th','en'])for(const width of [375,1440]){
@@ -20,6 +21,7 @@ for(const lang of ['th','en'])for(const width of [375,1440]){
  // The watch version arrives with the feed; the panel can be on screen before it is written.
  await page.waitForFunction(version=>(document.querySelector('.forest-watch')?.textContent||'').includes(version),snapshot.version,{timeout:30000});
  assert.ok((await page.locator('.forest-watch').innerText()).includes(snapshot.version));
+ assert.equal(await page.locator('[data-watch-coverage]').innerText(),lang==='th'?'ข้อมูลสิ้นสุดเมื่อ 2 วันที่แล้ว':'Coverage ended 2 days ago');
  await page.locator('.forest-watch summary').click();assert.equal(await page.locator('.forest-watch tbody tr').count(),30);
  await page.screenshot({path:`test-results/forest-watch-${lang}-${width}.png`});
  const pcode=await page.locator('[data-watch-province]').first().getAttribute('data-watch-province');
@@ -30,6 +32,7 @@ for(const lang of ['th','en'])for(const width of [375,1440]){
  const downloadPromise=page.waitForEvent('download');await page.locator('#ledgerJSON').click();
  const download=await downloadPromise;const exported=JSON.parse(await readFile(await download.path(),'utf8'));
  assert.equal(exported.forestWatch.version,snapshot.version);assert.equal(exported.forestWatch.unit,'ha');
+ assert.equal(exported.forestWatch.dates.at(-1),snapshot.dates.at(-1));
  assert.equal(exported.selection.pcode,pcode);assert.ok(exported.rows.every(r=>r.id!=='forest_watch'));
  await gotoRetry(page, `${base}/bible.html?lang=${lang}#forest-watch`,{waitUntil:'domcontentloaded'});
  await page.locator('.illustration svg').waitFor();
@@ -37,7 +40,7 @@ for(const lang of ['th','en'])for(const width of [375,1440]){
  // above them is static HTML and says nothing about their arrival.
  await page.waitForFunction(version=>(document.body.textContent||'').includes(version),snapshot.version,{timeout:30000});
  assert.ok((await page.locator('body').innerText()).includes(snapshot.version));
- assert.ok((await page.locator('#receipt').innerText()).includes(snapshot.window.endExclusive));
+ assert.ok((await page.locator('#receipt').innerText()).includes(snapshot.retrievedAt.slice(0,10)));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Bible overflow');
  await page.screenshot({path:`test-results/forest-watch-bible-${lang}-${width}.png`});
 }
