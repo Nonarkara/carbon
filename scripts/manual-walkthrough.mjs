@@ -9,7 +9,11 @@ for(const lang of ['th','en'])for(const width of [1280,390]){
  await gotoRetry(page, `${base}/?lang=${lang}`,{waitUntil:'domcontentloaded'});await page.locator('#kStock').filter({hasText:'M'}).waitFor();await revealControl(page,'#guideLink');assert.ok(await page.locator('#guideLink').isVisible());
  const popup=page.waitForEvent('popup');await clickControl(page,'#guideLink');const guide=await popup;await guide.waitForLoadState();assert.equal(await guide.locator('html').getAttribute('lang'),lang);
  // A popup can have a different viewport from its opener.
- if(width===1280&&lang==='th')await guide.setViewportSize({width:390,height:900});
+ if(width===1280&&lang==='th'){
+  await guide.setViewportSize({width:390,height:900});
+  // Resize changes the layout immediately. The media-query handler settles the native pane on its next turn.
+  await guide.waitForFunction(()=>innerWidth===390&&!document.querySelector('.manual-contents').open);
+ }
  const province=guide.locator('.manual-index a[href="#province"]');
  if(!await province.isVisible())await guide.locator('.manual-contents>summary').click();
  for(const id of ['province','area','project','layers','help','reference']){
