@@ -8,8 +8,15 @@ for(const lang of ['th','en'])for(const width of [1280,390]){
  const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:100,downloadThroughput:1500000,uploadThroughput:750000});
  await gotoRetry(page, `${base}/?lang=${lang}`,{waitUntil:'domcontentloaded'});await page.locator('#kStock').filter({hasText:'M'}).waitFor();await revealControl(page,'#guideLink');assert.ok(await page.locator('#guideLink').isVisible());
  const popup=page.waitForEvent('popup');await clickControl(page,'#guideLink');const guide=await popup;await guide.waitForLoadState();assert.equal(await guide.locator('html').getAttribute('lang'),lang);
- if(width<=800)await guide.locator('.manual-contents>summary').click();
- for(const id of ['province','area','project','layers','help','reference']){await guide.locator(`.manual-index a[href="#${id}"]`).click();assert.equal(await guide.locator(`#${id}`).count(),1);}
+ // A popup can have a different viewport from its opener.
+ if(width===1280&&lang==='th')await guide.setViewportSize({width:390,height:900});
+ const province=guide.locator('.manual-index a[href="#province"]');
+ if(!await province.isVisible())await guide.locator('.manual-contents>summary').click();
+ for(const id of ['province','area','project','layers','help','reference']){
+  await guide.locator(`.manual-index a[href="#${id}"]`).click();
+  assert.equal(new URL(guide.url()).hash,`#${id}`);
+  assert.equal(await guide.locator(`#${id}`).count(),1);
+ }
  assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await guide.locator('.manual-index a[href="#province"]').click();await guide.screenshot({path:`test-results/manual-${lang}-${width}.png`});
  // First visit: follow province route, no supplied files.
  await clickControl(page,'#exploreProvinces');await page.locator('.province-row').first().waitFor();assert.equal(await page.locator('.province-row').count(),77);await page.locator('#place').selectOption('TH50');assert.match(await page.locator('#selectionName').innerText(),lang==='th'?/เชียงใหม่/:/Chiang Mai/);
@@ -21,4 +28,19 @@ for(const lang of ['th','en'])for(const width of [1280,390]){
  await guide.locator('.manual-index a[href="#help"]').click();assert.ok(await guide.locator('#help table').isVisible());await page.screenshot({path:`test-results/manual-flow-${lang}-${width}.png`});
  await context.close();
 }
-assert.deepEqual(errors,[]);await writeFile('test-results/manual-walkthrough.json',JSON.stringify({base,checkedAt:new Date().toISOString(),errors,failed,scenarios:['new user: province','returning: example and export','edge: withheld small boundary'],note:'Simulated cognitive walkthrough; not a study with recruited users.'},null,2));await b.close();console.log('PASS manual-led journeys, TH/EN, desktop/mobile, slow Wi-Fi');
+const delayed=await b.newPage({viewport:{width:390,height:844}});
+let releaseModule;
+const loadingModule=new Promise(resolve=>{releaseModule=resolve;});
+await delayed.route('**/js/manual.js*',async route=>{await loadingModule;await route.continue();});
+try{
+ await delayed.goto(`${base}/guide-th.html`,{waitUntil:'commit'});
+ await delayed.locator('.manual-contents>summary').click();
+ releaseModule();
+ await delayed.waitForLoadState('load');
+ assert.ok(await delayed.locator('.manual-index a[href="#province"]').isVisible(),'late startup must preserve contents opened by the reader');
+}finally{
+ releaseModule();
+ await delayed.close();
+ await b.close();
+}
+assert.deepEqual(errors,[]);await writeFile('test-results/manual-walkthrough.json',JSON.stringify({base,checkedAt:new Date().toISOString(),errors,failed,scenarios:['new user: province','returning: example and export','edge: withheld small boundary','popup width differs from opener','open contents before script loads'],note:'Simulated cognitive walkthrough; not a study with recruited users.'},null,2));console.log('PASS manual-led journeys, TH/EN, desktop/mobile, slow Wi-Fi');
