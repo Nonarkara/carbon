@@ -286,9 +286,9 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   // Centralised view switch: every action that shows the map also keeps the bottom-nav button
   // aria-pressed in agreement with the visible pane. The F05 audit caught that layers and
   // drawing left the bottom-nav button stuck on a different view from the actual visible pane.
-  const setView=view=>{
+  const setView=(view,tab)=>{
     document.body.dataset.view=view;
-    document.querySelectorAll('.bottom-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+    document.querySelectorAll('.bottom-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view&&(view!=='rail'||b.dataset.tab===tab))));
   };
   $('#moreLayers').onclick=()=>{document.body.dataset.layers=document.body.dataset.layers==='open'?'closed':'open';$('#layerMore').open=true;setView('map');map.invalidateSize();};
   const showMap=()=>{onSelect();closeRanking();setView('map');map.invalidateSize();};
@@ -320,7 +320,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     setDrawing(false);
     onSelect();
     closeRanking();
-    document.body.dataset.view='rail';
+    setView('rail','carbon');
     if(S.src)render();
     $('#ledgerDetails').open=true;
     ($('#ledger .forest-watch')||$('#ledger .watch-status'))?.scrollIntoView({block:'start'});
@@ -361,8 +361,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     comparison.hidden=true;
     $('#provinceRankControls').hidden=false;
     document.body.dataset.provinces='open';
-    document.body.dataset.view='rail';
-    document.querySelectorAll('.bottom-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab==='carbon')));
+    setView('rail','carbon');
     if(metric)$('#provinceMetric').value=metric;
     refreshRanking();
     styleProvinces();

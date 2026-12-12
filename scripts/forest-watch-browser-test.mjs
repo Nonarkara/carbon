@@ -16,6 +16,9 @@ for(const lang of ['th','en'])for(const width of [375,1440]){
  await gotoRetry(page, `${base}/?lang=${lang}`,{waitUntil:'domcontentloaded'});
  await clickControl(page,'#openForestWatch');
  await page.locator('.forest-watch').waitFor({state:'visible'});
+ const pressed=page.locator('.bottom-nav button[aria-pressed=true]');
+ assert.equal(await pressed.count(),1);
+ assert.equal(await pressed.getAttribute('data-tab'),'carbon');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflow');
  assert.equal(await page.locator('.watch-confidence div').count(),3);
  assert.equal(await page.locator('[data-watch-province]').count(),5);
