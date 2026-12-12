@@ -90,6 +90,12 @@ try{
     assert.match(await rows.last().locator('td small').innerText(),lang==='th'?/ปล่อยสุทธิ/:/Net source/);
     assert.ok((await page.locator('#provincePairSource').innerText()).includes(gfw.period));
     assert.equal(requests.length,requestCount,'second selection uses the ledger already in memory');
+    if(width<768){
+      const actions=await page.locator('.province-pair-actions button').evaluateAll(buttons=>
+        buttons.map(button=>({height:button.getBoundingClientRect().height,top:button.getBoundingClientRect().top})));
+      assert.ok(actions.every(action=>action.height>=36),'all four comparison actions are touch-sized');
+      assert.equal(actions[2].top,actions[3].top,'copy and print stay together on a phone');
+    }
     await page.locator('#copyProvincePair').click();
     assert.match(await page.locator('#copyProvincePair').innerText(),lang==='th'?/คัดลอกลิงก์แล้ว/:/Link copied/);
     const link=new URL(await page.evaluate(()=>window.copiedComparison));

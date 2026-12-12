@@ -7,10 +7,11 @@ import {gotoRetry} from './lib/browser-nav.mjs';
 const snapshot=JSON.parse(await readFile('public/data/gfw/watch.json','utf8'));
 const base=(await measurementTarget()).base;
 const browser=await chromium.launch();const page=await browser.newPage();
-await page.clock.setFixedTime(new Date(Date.parse(snapshot.dates.at(-1))+2*864e5));
+const lastDay=Date.parse(snapshot.dates.at(-1));
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await mkdir('test-results',{recursive:true});
 for(const lang of ['th','en'])for(const width of [375,1440]){
+ await page.clock.setFixedTime(new Date(lastDay+2*864e5));
  await page.setViewportSize({width,height:900});
  await gotoRetry(page, `${base}/?lang=${lang}`,{waitUntil:'domcontentloaded'});
  await clickControl(page,'#openForestWatch');
@@ -22,6 +23,11 @@ for(const lang of ['th','en'])for(const width of [375,1440]){
  await page.waitForFunction(version=>(document.querySelector('.forest-watch')?.textContent||'').includes(version),snapshot.version,{timeout:30000});
  assert.ok((await page.locator('.forest-watch').innerText()).includes(snapshot.version));
  assert.equal(await page.locator('[data-watch-coverage]').innerText(),lang==='th'?'ข้อมูลสิ้นสุดเมื่อ 2 วันที่แล้ว':'Coverage ended 2 days ago');
+ if(lang==='en'&&width===1440){
+  await page.clock.setFixedTime(new Date(lastDay+3*864e5-7*3600e3));
+  await clickControl(page,'#openForestWatch');
+  await page.locator('[data-watch-coverage]').filter({hasText:'Coverage ended 3 days ago'}).waitFor();
+ }
  await page.locator('.forest-watch summary').click();assert.equal(await page.locator('.forest-watch tbody tr').count(),30);
  await page.screenshot({path:`test-results/forest-watch-${lang}-${width}.png`});
  const pcode=await page.locator('[data-watch-province]').first().getAttribute('data-watch-province');

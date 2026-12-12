@@ -316,7 +316,15 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     $('#provinceRanking').innerHTML=[...S.data.provinces].sort((a,b)=>(value(b)??-Infinity)-(value(a)??-Infinity)).map(p=>`<button class="province-row" data-province="${p.pcode}"><span>${esc(placeName(p))}</span><b>${fmtVal(value(p))}</b><small>${unit} · ${source} · ${esc(t('globalRef'))}</small></button>`).join('');
     $('#provinceRanking').querySelectorAll('button').forEach(b=>b.onclick=()=>select({kind:'province',code:b.dataset.province}));
   }
-  $('#openForestWatch').onclick=()=>Promise.all([ready,watchReady]).then(()=>{setDrawing(false);onSelect();closeRanking();document.body.dataset.view='rail';$('#ledgerDetails').open=true;($('#ledger .forest-watch')||$('#ledger .watch-status'))?.scrollIntoView({block:'start'});});
+  $('#openForestWatch').onclick=()=>Promise.all([ready,watchReady]).then(()=>{
+    setDrawing(false);
+    onSelect();
+    closeRanking();
+    document.body.dataset.view='rail';
+    if(S.src)render();
+    $('#ledgerDetails').open=true;
+    ($('#ledger .forest-watch')||$('#ledger .watch-status'))?.scrollIntoView({block:'start'});
+  });
   function showOverlay(kind){
     document.querySelector(`input[name=overlay][value=${kind}]`).checked=true;
     setOverlay(kind);

@@ -61,6 +61,7 @@ html[lang=th] .world-rail .digest-news h3,html[lang=th] .world-rail .digest-tren
 #provinceComparisonResult p{margin:6px 0}
 .province-pair-actions,.province-pair-share{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
 .province-pair-actions{margin-block-start:6px}
+.province-pair-actions .btn{min-height:var(--control-block)}
 #provincePairLink:not([hidden]){display:block;flex-basis:100%}
 #provincePairLink input{display:block;width:100%;min-width:0}
 #provincePairStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
