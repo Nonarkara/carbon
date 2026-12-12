@@ -13,7 +13,7 @@ Pick the result you need. No account or API key is needed for these steps. Keep 
 1. [Open the Thailand map](https://carbon.nonarkara.org/?lang=en). Choose **Explore 77 provinces**. On a phone, open **Tools** first.
 2. Choose **Compare forest net flux**, then select two provinces. Try **Kanchanaburi** and **Surat Thani**. The table shows the modeled annual totals, what their signs mean and the period they cover.
 3. Press **Show both on map** to see the outlined provinces. The map colours show flux per hectare of province land. The table shows whole-province totals. On a phone, tap **Carbon** to return to the table.
-4. Choose **Print brief** to print in the language you are using. Open **Equation and source notes** to check how the model’s period total becomes an annual mean. Select a province name in the table to open its full calculation.
+4. Choose **Copy comparison link** to send the two provinces to a colleague. Choose **Print brief** to keep a dated record of the figures and their source version. Open **Equation and source notes** to check how the model’s period total becomes an annual mean. Select a province name in the table to open its full calculation.
 
 **You are done when:** you can name the modeled net sink and net source, tell someone the observation period, and point them to the source. Use **Ranking** to return to the list and explore other quantities.
 

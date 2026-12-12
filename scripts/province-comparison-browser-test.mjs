@@ -21,6 +21,12 @@ try{
   if(output)await mkdir(output,{recursive:true});
   for(const [width,height,lang] of [[360,740,'th'],[390,844,'en'],[1024,768,'th'],[1440,900,'en']]){
     const context=await browser.newContext({viewport:{width,height},hasTouch:width<768,reducedMotion:'reduce'});
+    await context.addInitScript(()=>{
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{
+        if(window.denyClipboard)throw new Error('Clipboard unavailable');
+        window.copiedComparison=text;
+      }}});
+    });
     const page=await context.newPage();
     if(!process.env.BASE_URL)await page.route('**/api/global*',route=>route.fulfill({json:{feeds:[]}}));
     await gotoRetry(page,`${target.base}/?lang=${lang}`,{waitUntil:'domcontentloaded'});
@@ -56,6 +62,12 @@ try{
       await page.keyboard.press('Enter');
       assert.equal(await page.locator(':focus').getAttribute('id'),'compareProvinceA');
     }else await page.locator('#startProvinceComparison').click();
+    if(width===360)await page.evaluate(()=>{
+      const url=new URL(location.href);
+      url.searchParams.set('project','PRIVATE comparison sentinel');
+      url.hash='private-draft-fragment';
+      history.replaceState(null,'',url);
+    });
     if(width>360){
       await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
       await page.locator('#compareProvinceA').selectOption('TH14');
@@ -78,11 +90,62 @@ try{
     assert.match(await rows.last().locator('td small').innerText(),lang==='th'?/ปล่อยสุทธิ/:/Net source/);
     assert.ok((await page.locator('#provincePairSource').innerText()).includes(gfw.period));
     assert.equal(requests.length,requestCount,'second selection uses the ledger already in memory');
+    await page.locator('#copyProvincePair').click();
+    assert.match(await page.locator('#copyProvincePair').innerText(),lang==='th'?/คัดลอกลิงก์แล้ว/:/Link copied/);
+    const link=new URL(await page.evaluate(()=>window.copiedComparison));
+    assert.deepEqual(Object.fromEntries(link.searchParams),{lang,view:'province-comparison',a:codes[0],b:codes[1],source:gfw.version});
+    assert.equal(link.hash,'');
+    const recipient=await browser.newContext({viewport:{width,height},hasTouch:width<768});
+    try{
+      const received=await recipient.newPage();
+      await gotoRetry(received,link.href,{waitUntil:'domcontentloaded'});
+      await received.locator('#provincePairRows tr').last().waitFor();
+      assert.deepEqual(await received.locator('#provincePairRows td b').allTextContents(),signed);
+      assert.equal(await received.locator('html').getAttribute('lang'),lang);
+      assert.ok(await received.locator('#provincePairVersion').isHidden());
+      if(width===390){
+        link.searchParams.set('source','v0.0.1');
+        await gotoRetry(received,link.href,{waitUntil:'domcontentloaded'});
+        await received.locator('#provincePairVersion').waitFor();
+        assert.match(await received.locator('#provincePairVersion').innerText(),/v0\.0\.1/);
+        assert.ok((await received.locator('#provincePairVersion').innerText()).includes(gfw.version));
+        for(const params of [{a:codes[1]},{a:'TH00'},{a:'TH'},{a:''}]){
+          link.searchParams.set('a',params.a);
+          await gotoRetry(received,link.href,{waitUntil:'domcontentloaded'});
+          await received.locator('#provincePairHelp').filter({hasText:'invalid or unavailable'}).waitFor();
+          assert.ok(await received.locator('#provinceComparisonResult').isHidden());
+        }
+        link.searchParams.set('a',codes[0]);
+        link.searchParams.set('source','Private assessment label');
+        await gotoRetry(received,link.href,{waitUntil:'domcontentloaded'});
+        await received.locator('#provincePairHelp').filter({hasText:'invalid or unavailable'}).waitFor();
+      }
+    }finally{await recipient.close();}
     console.log(`${width}px ${lang}: both province selections to verified result ${Math.round(performance.now()-start)}ms`);
     await page.locator('#swapProvincePair').click();
     assert.deepEqual(await rows.locator('td b').allTextContents(),signed.toReversed());
     await page.locator(`[data-lang=${lang==='th'?'en':'th'}]`).click();
     assert.deepEqual(await rows.locator('[data-pair-province]').evaluateAll(list=>list.map(e=>e.dataset.pairProvince)),codes.toReversed());
+    assert.equal(new URL(page.url()).searchParams.get('a'),codes[1]);
+    if(width===360){
+      await page.goBack({waitUntil:'domcontentloaded'});
+      await page.locator('#provinceComparison').waitFor({state:'hidden'});
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      await page.goForward({waitUntil:'domcontentloaded'});
+      await rows.last().waitFor();
+      assert.deepEqual(await rows.locator('td b').allTextContents(),signed.toReversed());
+      await page.locator('#place').selectOption('sea:BRN');
+      assert.equal(new URL(page.url()).searchParams.get('country'),'BRN');
+      await page.goBack({waitUntil:'domcontentloaded'});
+      await rows.last().waitFor();
+      assert.deepEqual(await rows.locator('td b').allTextContents(),signed.toReversed());
+      await page.evaluate(()=>{window.denyClipboard=true;});
+      await page.locator('#copyProvincePair').click();
+      const fallback=page.locator('#provincePairLink input');
+      await fallback.waitFor();
+      assert.equal(await fallback.inputValue(),page.url());
+      assert.equal(await fallback.evaluate(input=>input.selectionEnd-input.selectionStart),page.url().length);
+    }
     await page.locator('#showProvincePairMap').click();
     assert.equal(await page.locator('#map path[stroke="#ffcc00"]').count(),2,'both provinces are outlined');
     const map=await page.locator('#map').boundingBox();
@@ -108,6 +171,11 @@ try{
       assert.equal((pdf.toString().match(/\/Type\s*\/Page\b/g)||[]).length,1,`${format} comparison fits one page`);
     }
     await page.emulateMedia({media:'screen'});
+    if(width===1024){
+      await page.reload({waitUntil:'domcontentloaded'});
+      await rows.last().waitFor();
+      assert.deepEqual(await rows.locator('td b').allTextContents(),signed.toReversed());
+    }
     if(width===360){
       await openProject();
       assert.equal(await page.locator('#projectName').inputValue(),'PRIVATE comparison print sentinel');

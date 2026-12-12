@@ -142,7 +142,43 @@ registry.ready.then(()=>{if(state.boundary)renderRegistry();}).catch(err=>error(
 let hashTimer=null;
 function cancelHash(){clearTimeout(hashTimer);hashTimer=null;}
 window.addEventListener('carbona-regionchange',cancelHash);
-function writeHash(s){cancelHash();if(!s)return;if(s.kind==='boundary'||s.kind==='box'){const u=new URL(location.href);u.hash='';history.replaceState(null,'',u);return;}hashTimer=setTimeout(()=>{if(document.body.dataset.region)return;const u=new URL(location.href);u.hash=JSON.stringify({kind:s.kind,code:s.code});history.replaceState(null,'',u);},400);}
+const comparisonMode=url=>url.searchParams.get('view')==='province-comparison';
+function writeComparison(data){
+ const current=new URL(location.href);
+ if(document.body.dataset.region)return;
+ cancelHash();
+ const url=new URL('/',current.origin);
+ url.searchParams.set('lang',getLang());
+ if(data){
+  url.searchParams.set('view','province-comparison');
+  url.searchParams.set('a',data.pair[0]);
+  url.searchParams.set('b',data.pair[1]);
+  url.searchParams.set('source',data.version);
+ }else if(!comparisonMode(current))return;
+ if(url.href!==current.href){
+  const method=data&&comparisonMode(current)?'replaceState':'pushState';
+  history[method](null,'',url);
+ }
+ return url.href;
+}
+function writeHash(s){cancelHash();if(!s||comparisonMode(new URL(location.href)))return;if(s.kind==='boundary'||s.kind==='box'){const u=new URL(location.href);u.hash='';history.replaceState(null,'',u);return;}hashTimer=setTimeout(()=>{if(document.body.dataset.region)return;const u=new URL(location.href);u.hash=JSON.stringify({kind:s.kind,code:s.code});history.replaceState(null,'',u);},400);}
+async function restoreComparisonRoute({fromHistory=false}={}){
+ const url=new URL(location.href);
+ if(url.pathname!=='/'&&url.pathname!=='/index.html')return false;
+ const lang=url.searchParams.get('lang')==='en'?'en':'th';
+ if(getLang()!==lang)document.querySelector(`[data-lang=${lang}]`).click();
+ if(!comparisonMode(url)){
+  if(fromHistory)landscape.dismissComparison();
+  return false;
+ }
+ cancelHash();
+ const params=url.searchParams,version=params.get('source');
+ await landscape.restoreComparison({
+  pair:['a','b'].map(key=>params.getAll(key).length===1?params.get(key):null),
+  version:params.getAll('source').length===1&&/^v\d{1,8}(?:\.\d{1,8}){0,3}(?: \(data-api v\d{8}\))?$/.test(version||'')?version:null,
+ });
+ return true;
+}
 async function applyHash(){
  const h=initialHash;if(!h||h.length<3)return;
  try{if(h.length>3*1024*1024)throw Error('invalid:projectSize');const s=JSON.parse(decodeURIComponent(h.slice(1)));
@@ -159,9 +195,10 @@ async function applyHash(){
  }catch{const u=new URL(location.href);u.hash='';history.replaceState(null,'',u);const msg=getLang()==='th'?'ลิงก์พื้นที่ไม่ถูกต้อง กรุณานำเข้าไฟล์ขอบเขต':'Invalid area link. Import a boundary file instead.';message(msg);const mapStatus=$('#mapStatus');if(mapStatus)mapStatus.textContent=msg;}
 }
 function showAbout(){landscape.closeRanking();document.querySelector('.reference-menu').open=false;document.querySelectorAll('.lenses [data-tab]').forEach(e=>e.setAttribute('aria-pressed','false'));document.body.dataset.about='true';$('#about').hidden=false;$('#aboutTab').setAttribute('aria-pressed','true');$('#about').scrollTop=0;setNav();about.show().catch(err=>error(err));}
-const landscape=initLandscape({map,t,fmt,getLang,getBoundary:()=>state.boundary,download,message,onSelect:()=>{if(state.tab!=='carbon'||document.body.dataset.about)tab('carbon');},onOpenRanking:()=>setMapChrome(false),onState:writeHash});
+const landscape=initLandscape({map,t,fmt,getLang,getBoundary:()=>state.boundary,download,message,onSelect:()=>{if(state.tab!=='carbon'||document.body.dataset.about)tab('carbon');},onOpenRanking:()=>setMapChrome(false),onState:writeHash,onComparison:writeComparison});
 landscape.ready.catch(err=>error(err));
-landscape.ready.then(applyHash).catch(()=>{});
+landscape.ready.then(async()=>{if(!await restoreComparisonRoute())await applyHash();}).catch(error);
+window.addEventListener('popstate',()=>{restoreComparisonRoute({fromHistory:true}).catch(error);});
 initUrban({map,t,fmt,getLang});
 initGeocode({map,t,fmt,getLang});
 initMeasure({map,t,getLang});

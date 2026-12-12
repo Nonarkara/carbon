@@ -26,13 +26,13 @@ const LOSS_CLASSES=[[0,'#f3efe0'],[.1,'#e3c89a'],[.25,'#cf9a5f'],[.5,'#a8602a'],
 const GROUP_ORDER=['forest','savanna_shrub_grass','cropland','deforestation','peat','other'];
 const RANK_LAYERS={fossil:'none',stock:'stock',net:'flux',tver:'tver',loss:'loss'};
 
-export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,onSelect=()=>{},onOpenRanking=()=>{},onState}){
+export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,onSelect=()=>{},onOpenRanking=()=>{},onState,onComparison}){
   const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const S={data:null,manifest:null,grid:null,gridPromise:null,sel:null,src:null,rows:[],layer:null,shape:null,overlay:null,atmos:null,drawing:false};
   const byCode=new Map();let watchData=null,watchStatus='loading';
   const pairSelects=[$('#compareProvinceA'),$('#compareProvinceB')];
   const comparison=$('#provinceComparison'),ranking=$('#provinceBrowser');
-  let pair=['',''],previousRankLayer=null;
+  let pair=['',''],previousRankLayer=null,sharedVersion=null,invalidPair=false;
   const kpiStatus=status=>['#kArea','#kStock','#kNet','#kFlows'].forEach(id=>$(id).dataset.status=status);kpiStatus('pending');
   const optionalStatus={watch:{state:'loading'},loss:{state:'loading'},stockYears:{state:'loading'},nfi:{state:'loading'}};
   const optionalPaths={watch:'data/gfw/watch.json',loss:'data/gfw/loss-years.json',stockYears:'data/cci/stock-years.json',nfi:'data/ledger/nfi-check.json'};
@@ -333,6 +333,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   }
   function closeRanking(restore=true){
     if(ranking.hidden)return;
+    if(!comparison.hidden)onComparison(null);
     ranking.hidden=true;
     comparison.hidden=true;
     $('#provinceRankControls').hidden=false;
@@ -343,7 +344,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     updateMapLabel();
     if(map.getContainer().clientWidth)map.invalidateSize({pan:false});
   }
-  const openRanking=metric=>ready.then(()=>{
+  const openRanking=(metric,focus=true)=>ready.then(()=>{
     if(ranking.hidden)previousRankLayer=S.overlayKind;
     setDrawing(false);
     onSelect();
@@ -359,7 +360,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     styleProvinces();
     updateMapLabel();
     $('#tabBody').scrollTop=0;
-    $('#provinceMetric').focus({preventScroll:true});
+    if(focus)$('#provinceMetric').focus({preventScroll:true});
   });
   $('#exploreProvinces').onclick=()=>openRanking();
   $('#calculationTrace').addEventListener('click',e=>{if(e.target.closest('[data-loss-rank]'))openRanking('loss');});
@@ -404,6 +405,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
       select.nextElementSibling.textContent=select.selectedOptions[0]?.textContent||'';
     });
     const complete=pair.every(Boolean);
+    $('#provincePairHelp').textContent=t(invalidPair?'provincePairInvalid':'provincePairHelp');
     $('#provincePairHelp').hidden=complete;
     $('#provinceComparisonResult').hidden=!complete;
     $('#provincePairRows').innerHTML=complete?pair.map(code=>{
@@ -416,21 +418,41 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
       return `<tr><th scope="row"><button type="button" class="province-pair-detail" data-pair-province="${code}">${esc(placeName(province))}</button></th><td><b>${esc(value)}</b><small>${esc(t(result))}</small></td></tr>`;
     }).join(''):'';
     $('#provincePairSource').textContent=`Global Forest Watch · ${gfw.version} · ${gfw.period} · ${t('provincePairPeriod')}`;
+    const mismatch=sharedVersion&&sharedVersion!==gfw.version;
+    $('#provincePairVersion').hidden=!mismatch;
+    $('#provincePairVersion').textContent=mismatch?t('provincePairVersion').replace('{shared}',sharedVersion).replace('{current}',gfw.version):'';
+    $('#copyProvincePair').textContent=t('provincePairCopy');
+    $('#provincePairLink').hidden=true;
     $('#provincePairMethod').href=`bible.html?lang=${getLang()}#forest-flux`;
     $('#provincePairStatus').textContent=announce&&complete?t('provincePairUpdated'):'';
     updateMapLabel();
     styleProvinces();
     if(frame&&map.getContainer().clientWidth)framePair();
   }
-  $('#startProvinceComparison').onclick=()=>{
-    if(pair.every(code=>!code)&&S.sel?.kind==='province')pair[0]=S.sel.code;
+  function showComparison(){
     comparison.hidden=false;
     $('#provinceRankControls').hidden=true;
     showOverlay('flux');
     renderProvinceComparison({frame:true});
+  }
+  function comparisonState(){
+    return pair.every(Boolean)?{pair:[...pair],version:sharedVersion||S.manifest.datasets.gfw.version}:null;
+  }
+  async function restoreComparison({pair:codes,version}){
+    await openRanking('net',false);
+    invalidPair=!version||codes[0]===codes[1]||!codes.every(code=>/^TH\d{2}$/.test(code)&&byCode.has(code));
+    pair=invalidPair?['','']:codes;
+    sharedVersion=invalidPair?null:version;
+    showComparison();
+  }
+  $('#startProvinceComparison').onclick=()=>{
+    if(pair.every(code=>!code)&&S.sel?.kind==='province')pair[0]=S.sel.code;
+    showComparison();
+    onComparison(comparisonState());
     (pair[0]?pairSelects[1]:pairSelects[0]).focus();
   };
   $('#backToProvinceRanking').onclick=()=>{
+    onComparison(null);
     comparison.hidden=true;
     $('#provinceRankControls').hidden=false;
     refreshRanking();
@@ -440,9 +462,27 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   };
   pairSelects.forEach((select,index)=>select.onchange=()=>{
     pair[index]=select.value;
+    sharedVersion=null;
+    invalidPair=false;
     renderProvinceComparison({announce:true,frame:true});
+    onComparison(comparisonState());
   });
-  $('#swapProvincePair').onclick=()=>{pair.reverse();renderProvinceComparison({announce:true});};
+  $('#swapProvincePair').onclick=()=>{pair.reverse();renderProvinceComparison({announce:true});onComparison(comparisonState());};
+  $('#copyProvincePair').onclick=async()=>{
+    const url=onComparison(comparisonState());
+    if(!url)return;
+    try{
+      await navigator.clipboard.writeText(url);
+      $('#copyProvincePair').textContent=t('provincePairCopied');
+      $('#provincePairStatus').textContent=t('provincePairCopied');
+    }catch{
+      const fallback=$('#provincePairLink'),input=fallback.querySelector('input');
+      fallback.hidden=false;
+      input.value=url;
+      input.focus();
+      input.select();
+    }
+  };
   $('#showProvincePairMap').onclick=()=>{
     setView('map');
     framePair();
@@ -533,5 +573,5 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     const body=S.rows.map(r=>[r.id,r.value??'',r.unit,r.dataset.name,r.dataset.version||'',r.dataset.year||r.dataset.period||'',r.central?.[0]??'',r.central?.[1]??'',r.conservative?.[0]??'',r.conservative?.[1]??'',r.optimistic?.[0]??'',r.optimistic?.[1]??'',r.unavailable||(r.tooCoarse?'below-dataset-resolution':'')]);
     download('carbon-ledger.csv','﻿'+[head,...body].map(x=>x.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');};
 
-  return {ready,select,fitThailand,closeRanking,clearProjectSelection:()=>{if(S.sel?.kind==='boundary')select({kind:'national',code:'TH'},false,false);},render:()=>{if(S.data){fillPlaces();render();if(S.overlayKind)setOverlay(S.overlayKind);}if(S.atmos)$('#atmosNote').textContent=t(ATMOS[$('#atmos').value].note);},invalidate:()=>{},setDigestBars:fn=>{digestBars=fn;if(S.data)render();}};
+  return {ready,select,fitThailand,closeRanking,restoreComparison,dismissComparison:()=>{if(!comparison.hidden)closeRanking();},clearProjectSelection:()=>{if(S.sel?.kind==='boundary')select({kind:'national',code:'TH'},false,false);},render:()=>{if(S.data){fillPlaces();render();if(S.overlayKind)setOverlay(S.overlayKind);}if(S.atmos)$('#atmosNote').textContent=t(ATMOS[$('#atmos').value].note);},invalidate:()=>{},setDigestBars:fn=>{digestBars=fn;if(S.data)render();}};
 }
