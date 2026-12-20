@@ -164,3 +164,21 @@ Preserve: the exact Malaysia visual reference; stock, monitoring-period estimate
 ## Approved core hardening · 25 November 2026
 
 User approved `docs/plans/NEXT_SCOPE_2026-11-25.md` core A–D. Execution preserves inherited staged research, integrates the verified NumPy2.5.5 patch, and adds local Save/Open project files, bounded retryable data contracts, privacy-safe history, off-thread cancellable evidence/selection work and exact scanline caching (same4×4 arithmetic). Phone200% summaries move to existing reading panes; default chrome/palette/maps remain protected. Release candidates pin source+lockfile, install independently, serialize owned processes, persist redacted receipts/diagnostics and verify all public artifacts on both domains. Source review refreshed GFWWatch/TGO and WDI metadata; immutable SEA GFW fallback retains original retrieval dates after upstream504. Article6 teaching now uses qualified partner status/NDC balances; ISO14068:2026 catalogue supersession recorded. See `docs/audits/2026-11-25/` for baseline, source review, independent findings and source hashes. Publication identity and final verdict live in the durable release receipt under Git metadata, not an obsolete query string or a copied historical test count.
+
+## Moving to the Mac Studio · 21 December 2026
+
+Work continues from the Mac Studio (`studio-ts`, Tailscale) so agents can run around the clock. The public site does not depend on either Mac: Cloudflare Pages serves it and the read-only `/api/global` Function fetches world feeds. Nothing in this repo runs on a schedule; data refreshes and releases are started by hand.
+
+GitHub carries the code, the plans and the derived public data. These stay outside git and must be set up on each machine:
+
+| Item | How to get it on the Studio |
+|---|---|
+| Node packages and test browser | `npm ci && npx playwright install chromium` (Node ≥22; CI uses 22) |
+| Python for `scripts/ingest/` | `python3 -m venv .venv && .venv/bin/pip install -r scripts/ingest/requirements.txt` |
+| `.env` (holds `NASA_API_KEY`) | Copy the file from the laptop by hand. Never commit it or paste its contents |
+| GitHub push | Owner runs `gh auth login` on the Studio (its saved login failed on 21 Dec) |
+| Cloudflare release (`npm run deploy`) | Owner runs `npx wrangler login` on the Studio |
+| `research/raw/landscape` (15 GB) and `research/raw/tgo` (34 MB) | Only needed to rebuild the ledger or re-run ingests. Copy from the laptop, or re-fetch with `.venv/bin/python scripts/ingest/fetch.py`; `fetch-log.json` holds the SHA-256 of every raw file |
+| Generated pages (`bible.html`, `guide-*`, `research-*`, `version.json`) | `npm run build` |
+
+Check the Studio copy with `npm run build && npm test` before the first release. Older local `codex/*` branches on the laptop are fully merged into main and need not move.
