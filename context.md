@@ -165,9 +165,17 @@ Preserve: the exact Malaysia visual reference; stock, monitoring-period estimate
 
 User approved `docs/plans/NEXT_SCOPE_2026-11-25.md` core A–D. Execution preserves inherited staged research, integrates the verified NumPy2.5.5 patch, and adds local Save/Open project files, bounded retryable data contracts, privacy-safe history, off-thread cancellable evidence/selection work and exact scanline caching (same4×4 arithmetic). Phone200% summaries move to existing reading panes; default chrome/palette/maps remain protected. Release candidates pin source+lockfile, install independently, serialize owned processes, persist redacted receipts/diagnostics and verify all public artifacts on both domains. Source review refreshed GFWWatch/TGO and WDI metadata; immutable SEA GFW fallback retains original retrieval dates after upstream504. Article6 teaching now uses qualified partner status/NDC balances; ISO14068:2026 catalogue supersession recorded. See `docs/audits/2026-11-25/` for baseline, source review, independent findings and source hashes. Publication identity and final verdict live in the durable release receipt under Git metadata, not an obsolete query string or a copied historical test count.
 
+## Rank and box laws · 22 December 2026
+
+- The net figure is the answer on the Thailand map and is its largest text; on the regional page the figure the map is showing leads the list. Both carry `data-rank`. `scripts/rank-and-box-browser-test.mjs` measures this and the box fit on 60 page states, and `--inject "<css>"` proves it can fail.
+- The Bible index is a scrolling rail from 701px. Before this, a tablet page ran to 8,875px because the index stretched it.
+- Seven published values for Singapore, Brunei and Timor-Leste printed as "0" (Singapore's forest stock is 0.0028 Gt C). A non-zero value now keeps two significant figures.
+
+- Open on branch `rank-and-box-dec22`: an independent visual review (the one started on 22 Dec was stopped before it reported), then merge to main, `npm run deploy`, and check both domains.
+
 ## Moving to the Mac Studio · 21 December 2026
 
-Work continues from the Mac Studio (`studio-ts`, Tailscale) so agents can run around the clock. The public site does not depend on either Mac: Cloudflare Pages serves it and the read-only `/api/global` Function fetches world feeds. Nothing in this repo runs on a schedule; data refreshes and releases are started by hand.
+Work continues from the Mac Studio (`studio-ts`, Tailscale) so agents can run around the clock. The checkout is `/Volumes/Data/Projects/carbon`; that machine's rules keep every codebase on the Data drive, never in `~/Projects`. It already holds the packages, `.venv`, `.env` and `research/raw` listed below. The public site does not depend on either Mac: Cloudflare Pages serves it and the read-only `/api/global` Function fetches world feeds. Nothing in this repo runs on a schedule; data refreshes and releases are started by hand.
 
 GitHub carries the code, the plans and the derived public data. These stay outside git and must be set up on each machine:
 
@@ -176,8 +184,8 @@ GitHub carries the code, the plans and the derived public data. These stay outsi
 | Node packages and test browser | `npm ci && npx playwright install chromium` (Node ≥22; CI uses 22) |
 | Python for `scripts/ingest/` | `python3 -m venv .venv && .venv/bin/pip install -r scripts/ingest/requirements.txt` |
 | `.env` (holds `NASA_API_KEY`) | Copy the file from the laptop by hand. Never commit it or paste its contents |
-| GitHub push | Owner runs `gh auth login` on the Studio (its saved login failed on 21 Dec) |
-| Cloudflare release (`npm run deploy`) | Owner runs `npx wrangler login` on the Studio |
+| GitHub push | Work in a session opened on the Studio itself. Over SSH macOS keeps the keychain locked, so `gh` reports a failed login there even when the saved one is good (checked 22 Dec). Run `gh auth login` only if it also fails at the Studio's own screen |
+| Cloudflare release (`npm run deploy`) | Same keychain rule. Owner runs `npx wrangler login` only if `npx wrangler whoami` fails at the Studio's own screen |
 | `research/raw/landscape` (15 GB) and `research/raw/tgo` (34 MB) | Only needed to rebuild the ledger or re-run ingests. Copy from the laptop, or re-fetch with `.venv/bin/python scripts/ingest/fetch.py`; `fetch-log.json` holds the SHA-256 of every raw file |
 | Generated pages (`bible.html`, `guide-*`, `research-*`, `version.json`) | `npm run build` |
 

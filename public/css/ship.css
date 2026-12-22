@@ -1,6 +1,6 @@
 /* Operational shell: three reading roles, native flow on constrained screens. */
 body.dashboard{font-size:1rem}
-.dashboard{--text-body:1rem;--text-meta:.857rem;--text-display:1.714rem}
+.dashboard{--text-body:1rem;--text-meta:.857rem;--text-display:1.714rem;--text-answer:2.143rem;--text-support:1.429rem}
 .dashboard .top-right{min-width:0;gap:8px}.dashboard .brand{max-height:none;overflow:visible}.dashboard .brand h1{font-size:var(--text-display);white-space:normal}.dashboard .country{font-size:var(--text-meta)}
 .dashboard .reference-menu,.dashboard .map-tools{position:relative;min-width:0;z-index:1300}
 .dashboard summary{cursor:pointer}.dashboard .reference-menu>summary,.dashboard .map-tools>summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--ink);font-size:var(--text-body);background:white}
@@ -19,7 +19,7 @@ body.dashboard{font-size:1rem}
 .dashboard #startMap{display:none}.dashboard .kpis .unit{font-size:var(--text-body);line-height:1.5;font-weight:400;letter-spacing:0}.dashboard .kpis{overflow:visible}.dashboard .kpis dt,.dashboard .kpis small{font-size:var(--text-meta);line-height:1.5}.dashboard .kpis dd{font-size:var(--text-display);min-height:0;line-height:1.4}
 .dashboard .hint,.dashboard .privacy,.dashboard .calc-block p,.dashboard .calc-block code,.dashboard .province-row small,.dashboard .feed-tier,.dashboard .world-item p,.dashboard .world-item>small,.dashboard .world-item a,.dashboard .map-caption span{font-size:var(--text-meta)!important;line-height:1.6}
 .dashboard .tab-body p,.dashboard .field,.dashboard .tabs,.dashboard .calc-block h3,.dashboard .world-item h3,.dashboard .select-actions .btn{font-size:var(--text-body)}
-.dashboard .calc-answer,.dashboard .world-value{font-size:var(--text-display)}
+.dashboard .calc-answer,.dashboard .world-value{font-size:var(--text-support)}
 .dashboard .stage{min-width:0}.dashboard .map-wrap,.dashboard .rail,.dashboard .world-rail{min-width:0}
 .dashboard .foot{display:block;background:white;border-top:2px solid var(--ink);margin-top:24px;padding:12px 0;font-size:var(--text-meta)}
 .dashboard .foot .brand-strip{background:white;margin-bottom:12px}.dashboard .foot .release-note{display:block;margin-bottom:8px}
@@ -172,3 +172,11 @@ body.dashboard{font-size:1rem}
 .dashboard .pair{align-items:end}
 /* At 360px and below a strip tile is about 135px: the figures step down so each stays on one line. */
 @media(max-width:360px){.dashboard .kpis dd{font-size:20px}.dashboard .kpis .unit{font-size:var(--text-meta)}}
+
+/* The net figure is the answer this map exists to give, so it is the largest text on the screen;
+   the other three support it, and the readout beside the map repeats them at the quieter size.
+   Every tile keeps one line box, so the larger answer costs the map no height. */
+.dashboard .kpis dd[data-rank]{font-size:var(--text-support);line-height:calc(var(--text-display)*1.4)}
+.dashboard .kpis dd[data-rank="1"]{font-size:var(--text-answer)}
+.dashboard .brand h1,.dashboard .map-caption b{font-size:var(--text-support)}
+@media(max-width:360px){.dashboard .kpis dd[data-rank="1"]{font-size:1.857rem}}

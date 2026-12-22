@@ -46,11 +46,12 @@ for(const lang of ['th','en'])for(const width of [320,370,375,700,701,768,1440])
     if(iso==='SEA')assert.ok(note.includes(PARTIAL),`${iso} ${key}: a withheld regional total must publish its coverage, got "${note}"`);
    }else{
     assert.notEqual(value,MISSING,`${iso} ${key}: a published value must not read as missing`);
+    if(raw!==0)assert.doesNotMatch(value,/^-?0(\.0+)?(?![.\d])/,`${iso} ${key}: ${raw} is published and must not be rounded to zero`);
     assert.ok(await row.locator('dd .metric-unit').count(),`${iso} ${key}: a published value must carry its unit`);
    }
   }
  };
- await checkPanel('IDN');await checkPanel('SEA');await checkPanel('SGP');
+ await checkPanel('IDN');await checkPanel('SEA');await checkPanel('SGP');await checkPanel('TLS');await checkPanel('BRN');
  await page.selectOption('#metric','forest_net_t_yr');assert.match(page.url(),/metric=forest_net_t_yr/);
  await selectSeaView(page,'compare');await page.fill('#countrySearch','สิงคโปร์');assert.equal(await page.locator('#countryRows tr').count(),1);await page.locator('#countryRows button').click();assert.equal(await page.locator('#country').inputValue(),'SGP');
  await selectSeaView(page,'compare');await page.fill('#countrySearch','xyznoresult');assert.ok(await page.locator('#noCountries').isVisible());await page.fill('#countrySearch','');await selectSeaView(page,'map');

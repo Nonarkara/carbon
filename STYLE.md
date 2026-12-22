@@ -10,7 +10,7 @@ Readers use an editorial column and a contents rail that folds on phones. Compar
 
 ## Colour and typography
 
-Current product tokens are in `kabonna.css`, `type.css` and `flat-controls.css`; inherited Malaysia declarations are overridden deliberately. Use **Jost** for Latin and **Prompt** for Thai, self-hosted OFL weights 400/600/700. Never reintroduce the inherited font stack as the final computed face. Tabular numerals for quantities and equations. Typical roles: 12px source metadata, 14px task body, 20–24px principal quantities, 28–38px reader headings. Reader prose remains 15–16px with Thai-aware leading; controls inherit and adapt at 200% text.
+Current product tokens are in `kabonna.css`, `type.css` and `flat-controls.css`; inherited Malaysia declarations are overridden deliberately. Use **Jost** for Latin and **Prompt** for Thai, self-hosted OFL weights 400/600/700. Never reintroduce the inherited font stack as the final computed face. Tabular numerals for quantities and equations. Typical roles: 12px source metadata, 14px task body, 20–24px principal quantities, 30px for the one answer on a map screen (marked `data-rank="1"`; nothing else there exceeds 20px), 28–38px reader headings. Reader prose remains 15–16px with Thai-aware leading; controls inherit and adapt at 200% text.
 
 Paper white, ink near-black; yellow signals the principal action/selected state, blue is an evidence link, red denotes a warning. Forest choropleths and diverging signed-net palettes encode data, not decoration. Yellow is not small text on white. Missing data remains visually and textually distinct from zero. Never recolour source logos or invert transparent white cutouts.
 

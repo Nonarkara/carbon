@@ -47,3 +47,8 @@ body.guide.research{max-width:1200px;padding:0 32px;--chrome:43px}
  .research-parts{padding-bottom:8px}
  .research-parts .table-scroll{margin-top:10px}
 }
+
+/* A numbered figure is as wide as its longest step, and never wider than the prose around it. */
+.research-diagram,.audit-diagram{width:fit-content;max-width:min(100%,37rem)}.sysmap{max-width:37rem}
+/* The step arrow owns the right margin, so no sentence runs under it. */
+.research-diagram li{padding-right:48px}

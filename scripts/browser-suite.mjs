@@ -47,6 +47,7 @@ const SUITES = [
   ['workspace', 'scripts/workspace-browser-test.mjs'],
   ['design review', 'scripts/design-review.mjs'],
   ['academic', 'scripts/academic-browser-test.mjs'],
+  ['rank and box', 'scripts/rank-and-box-browser-test.mjs'],
 ];
 
 const run = (script, base) =>
