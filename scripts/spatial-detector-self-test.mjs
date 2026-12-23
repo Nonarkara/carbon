@@ -532,7 +532,9 @@ for(const source of await folded.locator('.source>b').all()){
  assert.ok(r.y>=frame.y-1&&r.y+r.height<=frame.y+frame.height+1,'open source heading cannot be scrolled into view');
 }
 assert.deepEqual(await foldLaw(),[],'open source content remains reachable by scrolling');
-await folded.locator('#countryEvidence').evaluate(e=>{e.style.height='120px';e.style.overflow='hidden';e.scrollTop=0;});
+// Cut through the middle of a named paragraph. A fixed 120px frame only proved anything while
+// some sentence happened to sit on that line, so a type change could silence this check.
+await folded.locator('#countryEvidence').evaluate(e=>{e.scrollTop=0;const r=e.querySelector('#limits').getBoundingClientRect();e.style.height=(r.top+r.height/2-e.getBoundingClientRect().top)+'px';e.style.overflow='hidden';});
 assert.ok((await foldLaw()).some(o=>o.kind==='unreachable-content'),'actually clipped open evidence must still be reported');
 await folded.close();
 

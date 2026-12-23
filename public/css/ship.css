@@ -178,5 +178,5 @@ body.dashboard{font-size:1rem}
    Every tile keeps one line box, so the larger answer costs the map no height. */
 .dashboard .kpis dd[data-rank]{font-size:var(--text-support);line-height:calc(var(--text-display)*1.4)}
 .dashboard .kpis dd[data-rank="1"]{font-size:var(--text-answer)}
-.dashboard .brand h1,.dashboard .map-caption b{font-size:var(--text-support)}
+.dashboard .brand h1{font-size:var(--text-support)}
 @media(max-width:360px){.dashboard .kpis dd[data-rank="1"]{font-size:1.857rem}}

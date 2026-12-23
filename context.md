@@ -165,13 +165,14 @@ Preserve: the exact Malaysia visual reference; stock, monitoring-period estimate
 
 User approved `docs/plans/NEXT_SCOPE_2026-11-25.md` core A–D. Execution preserves inherited staged research, integrates the verified NumPy2.5.5 patch, and adds local Save/Open project files, bounded retryable data contracts, privacy-safe history, off-thread cancellable evidence/selection work and exact scanline caching (same4×4 arithmetic). Phone200% summaries move to existing reading panes; default chrome/palette/maps remain protected. Release candidates pin source+lockfile, install independently, serialize owned processes, persist redacted receipts/diagnostics and verify all public artifacts on both domains. Source review refreshed GFWWatch/TGO and WDI metadata; immutable SEA GFW fallback retains original retrieval dates after upstream504. Article6 teaching now uses qualified partner status/NDC balances; ISO14068:2026 catalogue supersession recorded. See `docs/audits/2026-11-25/` for baseline, source review, independent findings and source hashes. Publication identity and final verdict live in the durable release receipt under Git metadata, not an obsolete query string or a copied historical test count.
 
-## Rank and box laws · 22 December 2026
+## Rank and box laws · 23 December 2026
 
-- The net figure is the answer on the Thailand map and is its largest text; on the regional page the figure the map is showing leads the list. Both carry `data-rank`. `scripts/rank-and-box-browser-test.mjs` measures this and the box fit on 60 page states, and `--inject "<css>"` proves it can fail.
+- The net figure is the answer on the Thailand map and is its largest text; on the regional page the figure the map is showing leads the list. Both carry `data-rank`. `scripts/rank-and-box-browser-test.mjs` measures which figure leads, whether it is on the first screen, whether any figure leaves its box, and box fit. `--inject "<css>"` proves it can fail.
+- An independent review on 23 Dec returned REVISE: at 360 and 701px the regional answer ran into its neighbour, and at 200% text the Thai map label left its box. Both are fixed and the check now covers them.
 - The Bible index is a scrolling rail from 701px. Before this, a tablet page ran to 8,875px because the index stretched it.
-- Seven published values for Singapore, Brunei and Timor-Leste printed as "0" (Singapore's forest stock is 0.0028 Gt C). A non-zero value now keeps two significant figures.
-
-- Open on branch `rank-and-box-dec22`: an independent visual review (the one started on 22 Dec was stopped before it reported), then merge to main, `npm run deploy`, and check both domains.
+- Seven published values for Singapore, Brunei and Timor-Leste printed as "0" (Singapore's forest stock is 0.0028 Gt C). Regional values below 0.1 now keep two significant figures.
+- Forest Watch snapshot `v20261223` covers 23 November to 22 December 2026. Overlapping days rose from the 12 December snapshot because later satellite reports are added to earlier dates.
+- Known and left alone: at 701px and 360px a province with two-digit removed and emitted figures wraps that tile to two lines; a deep-linked Bible chapter does not scroll its own index entry into view.
 
 ## Moving to the Mac Studio · 21 December 2026
 
