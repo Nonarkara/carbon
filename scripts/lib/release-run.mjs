@@ -18,6 +18,29 @@ export const INTERRUPTED = /Interrupted while running/;
 // Asking again is safe: an upload names files by their content and publishes the same commit.
 export const NETWORK_DROP = /fetch failed|likely due to a connectivity issue|request to Cloudflare's API timed out|Unable to resolve Cloudflare's API hostname|\b(?:ETIMEDOUT|ENOTFOUND|ECONNRESET|EAI_AGAIN|UND_ERR_\w+)\b/i;
 
+/**
+ * Wait until a site answers with one commit several times in a row.
+ *
+ * After an upload some edge servers still hand out the previous release for a minute or two. On
+ * 23 December one answer was the new commit and the next file was the old one, so a sound release
+ * was reported as failed. One right answer is therefore not enough: any other answer starts the
+ * count again.
+ *
+ * @returns {Promise<{ok:boolean, served:string|null}>}
+ */
+export async function waitForSteadyCommit(readCommit, wanted, {need = 10, intervalMs = 3000, budgetMs = 300000, signal} = {}) {
+  const deadline = Date.now() + budgetMs;
+  let served = null, streak = 0;
+  while (Date.now() < deadline && !signal?.aborted) {
+    const answer = await readCommit().catch(() => null);
+    if (answer) served = answer;
+    streak = answer === wanted ? streak + 1 : 0;
+    if (streak >= need) return {ok: true, served};
+    await sleep(intervalMs, undefined, {signal}).catch(() => {});
+  }
+  return {ok: false, served};
+}
+
 // Pre-upload gates must measure the pristine tree, never an inherited live/test URL.
 export function localReleaseEnv(env = process.env) {
   const local = {...env};

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, existsSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {run, INTERRUPTED, NETWORK_DROP, localReleaseEnv} from '../scripts/lib/release-run.mjs';
+import {run, INTERRUPTED, NETWORK_DROP, waitForSteadyCommit, localReleaseEnv} from '../scripts/lib/release-run.mjs';
 
 test('release children cannot measure an inherited BASE_URL instead of their pristine tree', async () => {
   const inherited = {...process.env, BASE_URL:'https://old-release.invalid', CARBON_ENV_PROBE:'retained'};
@@ -97,6 +97,16 @@ test('a dropped connection is retried once, and a refusal by Cloudflare is not',
     process.exit(1);
   `)], {retryOnceOn: NETWORK_DROP, retryDelayMs: 1}), 0);
   assert.equal(attempts(refused), 1, 'an account problem is not a network problem');
+});
+
+test('a site that still flickers back to the old release is not accepted as live', async () => {
+  const fast = {need: 3, intervalMs: 1, budgetMs: 2000};
+  const answers = ['old', 'new', 'old', 'new', 'new', null, 'new', 'new', 'new'];
+  let asked = 0;
+  assert.deepEqual(await waitForSteadyCommit(async () => answers[asked++], 'new', fast), {ok: true, served: 'new'});
+  assert.equal(asked, 9, 'the old answer and the dropped one each restart the count');
+  let turn = 0;
+  assert.equal((await waitForSteadyCommit(async () => (turn++ % 2 ? 'old' : 'new'), 'new', {...fast, budgetMs: 100})).ok, false);
 });
 
 test('cancelling while waiting to retry ends the wait and starts nothing', async () => {

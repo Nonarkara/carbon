@@ -19,7 +19,7 @@ import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {acquireReleaseLock, createReleaseReceipt, lockfileIdentity, finishRelease} from './lib/release-operations.mjs';
 import {assertCleanTree, createPristineTree, assertBuiltTreeMatchesCommit, headCommit, repoRoot, treeState} from './lib/release-tree.mjs';
-import {run as runCommand, INTERRUPTED, NETWORK_DROP, localReleaseEnv} from './lib/release-run.mjs';
+import {run as runCommand, INTERRUPTED, NETWORK_DROP, waitForSteadyCommit, localReleaseEnv} from './lib/release-run.mjs';
 const root = repoRoot();
 const cancellation = new AbortController();
 let evidence, ownedLock, pristine;
@@ -57,24 +57,14 @@ for (const domain of liveDomains) {
  * propagate a new deployment. The wait is generous on purpose: a slow edge is a condition to
  * wait out, not a failure, and a tight budget here would fail releases that did ship.
  */
-async function waitForLiveCommit(short, base = liveBase, budgetMs = 180000) {
-  const deadline = Date.now() + budgetMs;
-  let served = null;
-  while (Date.now() < deadline) {
-    if (cancellation.signal.aborted) fail('FAIL release: cancelled before live verification');
-    try {
-      const res = await fetch(`${base}/version.json`, {signal: AbortSignal.timeout(5000)});
-      if (res.ok) {
-        const body = await res.json();
-        served = body?.commit || null;
-        if (served === short) return true;
-      }
-    } catch {
-      // The edge is not answering yet. Wait and look again.
-    }
-    await new Promise(r => setTimeout(r, 3000));
-  }
-  fail(`FAIL release: the live site still serves ${served || 'nothing'} after ${Math.round(budgetMs / 1000)}s; the upload was ${short}.`);
+async function waitForLiveCommit(short, base = liveBase, budgetMs = 300000) {
+  const {ok, served} = await waitForSteadyCommit(async () => {
+    const res = await fetch(`${base}/version.json`, {signal: AbortSignal.timeout(5000)});
+    return res.ok ? (await res.json())?.commit || null : null;
+  }, short, {budgetMs, signal: cancellation.signal});
+  if (cancellation.signal.aborted) fail('FAIL release: cancelled before live verification');
+  if (!ok) fail(`FAIL release: the live site does not serve ${short} steadily after ${Math.round(budgetMs / 1000)}s; its last answer was ${served || 'nothing'}.`);
+  return true;
 }
 
 function step(name) {
