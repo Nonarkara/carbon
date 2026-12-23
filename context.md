@@ -187,7 +187,7 @@ GitHub carries the code, the plans and the derived public data. These stay outsi
 | Python for `scripts/ingest/` | `python3 -m venv .venv && .venv/bin/pip install -r scripts/ingest/requirements.txt` |
 | `.env` (holds `NASA_API_KEY`) | Copy the file from the laptop by hand. Never commit it or paste its contents |
 | GitHub push | Work in a session opened on the Studio itself. Over SSH macOS keeps the keychain locked, so `gh` reports a failed login there even when the saved one is good (checked 22 Dec). Run `gh auth login` only if it also fails at the Studio's own screen |
-| Cloudflare release (`npm run deploy`) | Same keychain rule. Owner runs `npx wrangler login` only if `npx wrangler whoami` fails at the Studio's own screen |
+| Cloudflare release (`npm run deploy`) | Same keychain rule. Owner runs `npx wrangler login` only if `npx wrangler whoami` fails at the Studio's own screen. The owner's login now sees two accounts, so set `CLOUDFLARE_ACCOUNT_ID` before releasing (see `docs/DEPLOYMENT.md`) |
 | `research/raw/landscape` (15 GB) and `research/raw/tgo` (34 MB) | Only needed to rebuild the ledger or re-run ingests. Copy from the laptop, or re-fetch with `.venv/bin/python scripts/ingest/fetch.py`; `fetch-log.json` holds the SHA-256 of every raw file |
 | Generated pages (`bible.html`, `guide-*`, `research-*`, `version.json`) | `npm run build` |
 

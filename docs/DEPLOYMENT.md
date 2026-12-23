@@ -31,6 +31,8 @@ Each receipt records source revision, candidate lock SHA-256, Node/npm versions,
 
 Use Wrangler's existing OAuth login or scoped environment variables `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Do not print token values. No token goes into `public/`, source, exports or documentation. The application needs no runtime API key.
 
+If the login can see more than one Cloudflare account, the upload stops with "More than one account available", after all the tests have run. Set `CLOUDFLARE_ACCOUNT_ID` first. The right account is the one whose `npx wrangler pages project list` shows `forest-carbon-thailand` with `carbon.nonarkara.org`; `npx wrangler whoami` lists the account IDs.
+
 ใช้ OAuth ของ Wrangler หรือ environment variables ที่จำกัดสิทธิ ไม่ใส่ token ในไฟล์หน้าเว็บ ซอร์ส เอกสาร หรือผลส่งออก ตัวแอปไม่ต้องใช้ API key ระหว่างทำงาน
 
 ## Platform choice and rollback / รูปแบบและย้อนรุ่น
