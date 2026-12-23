@@ -19,7 +19,7 @@ import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {acquireReleaseLock, createReleaseReceipt, lockfileIdentity, finishRelease} from './lib/release-operations.mjs';
 import {assertCleanTree, createPristineTree, assertBuiltTreeMatchesCommit, headCommit, repoRoot, treeState} from './lib/release-tree.mjs';
-import {run as runCommand, INTERRUPTED, localReleaseEnv} from './lib/release-run.mjs';
+import {run as runCommand, INTERRUPTED, NETWORK_DROP, localReleaseEnv} from './lib/release-run.mjs';
 const root = repoRoot();
 const cancellation = new AbortController();
 let evidence, ownedLock, pristine;
@@ -141,6 +141,13 @@ async function main() {
     await evidence.save();
     if (await run('npm', ['ci', '--include=dev', '--ignore-scripts=false', '--no-audit', '--no-fund'], {cwd: tree.dir, label: 'candidate dependency install'}) !== 0) fail('FAIL release: candidate dependencies did not install');
     if (await lockfileIdentity(tree.dir) !== lockHash) fail('FAIL release: the candidate lockfile changed during dependency installation');
+
+    // Ask Cloudflare for this project before spending ten minutes on the gates. A missing login,
+    // or a login that sees two accounts, otherwise only shows itself at the upload.
+    step('publishing access');
+    if (await run('npx', ['--no-install', 'wrangler', 'pages', 'deployment', 'list', '--project-name', project], {cwd: tree.dir, label: 'the publishing access check', retryOnceOn: NETWORK_DROP, retryDelayMs: 15000}) !== 0) {
+      fail(`FAIL release: this machine cannot reach the Cloudflare project ${project}. Nothing was measured or uploaded. See "more than one Cloudflare account" in docs/DEPLOYMENT.md.`);
+    }
     step('build');
     if (await run('npm', ['run', 'build'], {cwd: tree.dir, label: 'the build'}) !== 0) fail('FAIL release: the build failed');
 
@@ -219,7 +226,7 @@ async function main() {
       '--commit-hash', commit.sha,
       '--commit-message', commit.subject,
       '--commit-dirty', String(dirty),
-    ], {cwd: tree.dir, label: 'the upload', retryOnceOn: INTERRUPTED});
+    ], {cwd: tree.dir, label: 'the upload', retryOnceOn: NETWORK_DROP, retryDelayMs: 15000});
     if (code !== 0) fail('FAIL release: the upload failed');
 
     // 5. The live site must serve this commit and behave. An uploaded tree that the domain does

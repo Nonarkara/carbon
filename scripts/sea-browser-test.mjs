@@ -60,6 +60,34 @@ for(const lang of ['th','en'])for(const width of [320,370,375,700,701,768,1440])
  if(width===1440&&lang==='en')await page.screenshot({path:'test-results/sea-preview.png'});
  if(width===375||width===1440){await page.selectOption('#country','IDN');await page.screenshot({path:`test-results/sea-${lang}-${width}.png`,fullPage:true});}
 }
+// A country chosen while the map is hidden must be the country the map opens on.
+for(const [width,height] of [[390,844],[1024,768]]){
+ await page.setViewportSize({width,height});await gotoRetry(page,`${base}/sea.html?lang=en`);await page.locator('body[data-ready]').first().waitFor();
+ for(const iso of ['IDN','BRN']){
+  await page.selectOption('#seaView','evidence');await page.selectOption('#country',iso);await page.selectOption('#seaView','map');await page.waitForTimeout(400);
+  const fit=await page.evaluate(iso=>{const c=document.querySelector(`path[data-country=${iso}]`).getBoundingClientRect(),m=document.querySelector('#seaMap').getBoundingClientRect();return {inside:c.left>=m.left-2&&c.right<=m.right+2&&c.top>=m.top-2&&c.bottom<=m.bottom+2,share:Math.max(c.width/m.width,c.height/m.height)};},iso);
+  assert.ok(fit.inside&&fit.share>.3,`${iso} at ${width}: the map did not open on the chosen country (${JSON.stringify(fit)})`);
+ }
+ await page.locator('.skip').focus();await page.keyboard.press('Enter');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'countryEvidence',`${width}: the skip link must reach the figures from the map`);
+ assert.equal((await page.locator('[data-number=mangrove] dd').first().textContent()).replace(/[^\d.]/g,''),'0.00040','a value below one keeps two significant figures');
+ assert.doesNotMatch(await page.locator('#calculation').textContent(),/\.\d+ tCO₂e ÷/,'a period total is not known to a hundredth of a tonne');
+}
+// Browser text at twice the usual size: every selected name stays whole.
+{
+ const cdp=await page.context().newCDPSession(page);await cdp.send('Page.enable');
+ for(const [width,size] of [[390,32],[390,20],[360,32],[360,24]])for(const lang of ['th','en']){
+  await page.setViewportSize({width,height:844});await cdp.send('Page.setFontSizes',{fontSizes:{standard:size,fixed:size-3}});
+  await gotoRetry(page,`${base}/sea.html?lang=${lang}&country=PHL`);await page.locator('body[data-ready]').first().waitFor();await page.evaluate(()=>document.fonts.ready);
+  const clipped=await page.locator('select:visible').evaluateAll(nodes=>nodes.map(e=>{const s=getComputedStyle(e),x=document.createElement('canvas').getContext('2d');x.font=`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;return {id:e.id,size:parseFloat(s.fontSize),need:Math.round(Math.max(...[...e.options].map(o=>x.measureText(o.text).width))+18),room:Math.round(e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight))};}));
+  assert.ok(clipped.length>=4&&clipped.every(c=>c.size>=size),`${lang}: large text did not reach the selects ${JSON.stringify(clipped)}`);
+  assert.deepEqual(clipped.filter(c=>c.need>c.room),[],`${lang} ${width}px at ${size}px text: a name is cut off`);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:`test-results/sea-large-text-${lang}-${width}-${size}.png`});
+ }
+ await cdp.send('Page.setFontSizes',{fontSizes:{standard:16,fixed:13}});await cdp.detach();
+}
+await page.setViewportSize({width:1440,height:900});await gotoRetry(page,`${base}/sea.html?lang=en&country=IDN`);await page.locator('body[data-ready]').first().waitFor();
 const download=page.waitForEvent('download');await page.locator('#exportJSON').click();const file=await download;const json=JSON.parse(await readFile(await file.path(),'utf8'));assert.ok(json.notCredits&&json.notParcelEstimate&&json.notCorporateFootprint);assert.equal(json.selection.iso3,'IDN');assert.ok(json.receipts['gfw.csv'].sha256);
 const csvEvent=page.waitForEvent('download');await page.locator('#exportCSV').click();const csv=await readFile(await (await csvEvent).path(),'utf8');assert.match(csv,/notCorporateFootprint/);assert.match(csv,/2001–2025/);
 await gotoRetry(page, `${base}/sea.html?lang=en&country=bad&metric=constructor`);await page.locator('body[data-ready]').first().waitFor();assert.equal(await page.locator('#country').inputValue(),'SEA');assert.equal(await page.locator('#metric').inputValue(),'forest_pct');

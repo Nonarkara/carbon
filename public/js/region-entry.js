@@ -1,7 +1,7 @@
 // The parent document owns private Thai project state; geography only changes the public frame.
 import {SEA_CODES,SEA_METRICS} from './sea-model.js';
 import {publicURL} from './assessment-session.js';
-const place=document.querySelector('#place'),panel=document.querySelector('#regionalView'),frame=document.querySelector('#regionalFrame'),bar=document.querySelector('#workspaceBar');
+const place=document.querySelector('#place'),panel=document.querySelector('#regionalView'),frame=document.querySelector('#regionalFrame'),header=document.querySelector('body>.top');
 let names,previous=place.value||'TH',active=null,returnURL=publicURL(location.href).href,embeddedMetric='forest_pct';
 const lang=()=>document.documentElement.lang==='en'?'en':'th';
 const historyWrite=(url,push=false)=>history[push?'pushState':'replaceState']({carbona:true},'',publicURL(url));
@@ -19,7 +19,8 @@ document.querySelector('#aboutTab').addEventListener('click',()=>{if(active)clos
 new MutationObserver(add).observe(place,{childList:true});
 new MutationObserver(()=>{if(active){frame.contentWindow.postMessage({type:'carbona-locale',lang:lang()},location.origin);document.title=lang()==='en'?'Carbona · Southeast Asia':'คาร์บอนนะ · เอเชียตะวันออกเฉียงใต้';}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 frame.addEventListener('load',()=>{if(active)frame.contentWindow.postMessage({type:'carbona-locale',lang:lang()},location.origin);});
-new ResizeObserver(()=>document.body.style.setProperty('--workspace-bar-height',bar.getBoundingClientRect().height+'px')).observe(bar);
+// The regional frame starts where the header ends, padding and border included.
+new ResizeObserver(()=>document.body.style.setProperty('--workspace-bar-height',header.getBoundingClientRect().height+'px')).observe(header,{box:'border-box'});
 window.addEventListener('message',event=>{
  if(!active||event.origin!==location.origin||event.source!==frame.contentWindow)return;
  const d=event.data;if(!d||typeof d!=='object'||Array.isArray(d)||Object.keys(d).length>4)return;

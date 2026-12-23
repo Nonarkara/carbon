@@ -173,7 +173,10 @@ User approved `docs/plans/NEXT_SCOPE_2026-11-25.md` core A–D. Execution preser
 - The Bible index is a scrolling rail from 701px. Before this, a tablet page ran to 8,875px because the index stretched it.
 - Seven published values for Singapore, Brunei and Timor-Leste printed as "0" (Singapore's forest stock is 0.0028 Gt C). Regional values below 0.1 now keep two significant figures.
 - Forest Watch snapshot `v20261223` covers 23 November to 22 December 2026. Overlapping days rose from the 12 December snapshot because later satellite reports are added to earlier dates.
-- Known and left alone: at 701px and 360px a province with two-digit removed and emitted figures wraps that tile to two lines; a deep-linked Bible chapter does not scroll its own index entry into view.
+- A later independent review the same day found faults the suites had missed, all now fixed and tested: a country chosen while the regional map was hidden opened on empty sea; on desktop the home header covered 13px of the regional toolbar and still read "Thailand"; names were clipped at large browser text on phones; the regional skip link did nothing from the map; a 25-year total was printed to a hundredth of a tonne. Regional values below one now always show two significant figures (0.00040).
+- `npm run deploy` asks Cloudflare for the project before it runs the gates, and retries the upload once after a dropped connection.
+- Large browser text still does not enlarge the regional figures and source notes, because they are set in px.
+- Known and left alone: at 701px and 360px a province with two-digit removed and emitted figures wraps that tile to two lines.
 
 ## Moving to the Mac Studio · 21 December 2026
 

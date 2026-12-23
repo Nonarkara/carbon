@@ -9,9 +9,14 @@
 // failed is not retried: a real failure is a real failure, and retrying it would only hide it.
 // Two interruptions are still a failure — the machine does not get to veto the release forever.
 import {spawn} from 'node:child_process';
+import {setTimeout as sleep} from 'node:timers/promises';
 
 // What Node's test runner prints when it is stopped by a signal rather than by a failing test.
 export const INTERRUPTED = /Interrupted while running/;
+
+// What the uploader prints when the connection drops, as opposed to when Cloudflare refuses.
+// Asking again is safe: an upload names files by their content and publishes the same commit.
+export const NETWORK_DROP = /fetch failed|likely due to a connectivity issue|request to Cloudflare's API timed out|Unable to resolve Cloudflare's API hostname|\b(?:ETIMEDOUT|ENOTFOUND|ECONNRESET|EAI_AGAIN|UND_ERR_\w+)\b/i;
 
 // Pre-upload gates must measure the pristine tree, never an inherited live/test URL.
 export function localReleaseEnv(env = process.env) {
@@ -25,10 +30,10 @@ export function localReleaseEnv(env = process.env) {
  *
  * @param {string} cmd
  * @param {string[]} args
- * @param {{cwd?:string, label?:string, retryOnceOn?:RegExp|null, maxBuffer?:number, env?:NodeJS.ProcessEnv, signal?:AbortSignal, onResult?:Function}} [options]
+ * @param {{cwd?:string, label?:string, retryOnceOn?:RegExp|null, retryDelayMs?:number, maxBuffer?:number, env?:NodeJS.ProcessEnv, signal?:AbortSignal, onResult?:Function}} [options]
  * @returns {Promise<number>} the exit code, 0 for success
  */
-export async function run(cmd, args, {cwd = process.cwd(), label, retryOnceOn = null, maxBuffer = 64 * 1024 * 1024, env = process.env, signal, onResult} = {}) {
+export async function run(cmd, args, {cwd = process.cwd(), label, retryOnceOn = null, retryDelayMs = 100, maxBuffer = 64 * 1024 * 1024, env = process.env, signal, onResult} = {}) {
   const name = label ?? `${cmd} ${args.join(' ')}`;
   const started = Date.now();
   const finish = async (code, attempts) => {
@@ -46,8 +51,8 @@ export async function run(cmd, args, {cwd = process.cwd(), label, retryOnceOn = 
       const output = `${err.stdout || ''}${err.stderr || ''}`;
       if (output) process.stdout.write(output);
       if (!signal?.aborted && retryOnceOn && attempt === 1 && retryOnceOn.test(output)) {
-        console.error(`\n(retrying ${name} — the run was interrupted, not a verdict)`);
-        await new Promise(r => setTimeout(r, 100));
+        console.error(`\n(retrying ${name} — the run was cut short, not a verdict)`);
+        await sleep(retryDelayMs, undefined, {signal}).catch(() => {}); // a cancelled wait falls through to the abort check
         continue;
       }
       console.error(`\nFAIL release: ${name} failed`);

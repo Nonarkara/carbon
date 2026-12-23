@@ -33,4 +33,19 @@ for(const lang of ['th','en'])for(const width of [375,1440]){
  await page.locator('#results a[href="#product-design"]').click();await page.locator('.prose').filter({hasText:lang==='th'?'ปันส่วน':'allocation'}).waitFor();
  await page.locator('#article').scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/bible-design-${lang}-${width}.png`});
 }
+// A link straight to a chapter must show that chapter in the index rail as well as in the
+// reading column, and moving the rail must not move the page.
+for(const lang of ['th','en'])for(const width of [701,1024,1440]){
+ await page.setViewportSize({width,height:900});await page.goto('about:blank');
+ await gotoRetry(page,`${base}/bible.html?lang=${lang}#sea-vnm`);await page.locator('main[aria-busy="false"]').waitFor();
+ const inRail=()=>page.evaluate(()=>{const e=document.querySelector('#results [aria-current="page"]').getBoundingClientRect(),r=document.querySelector('#reader-index').getBoundingClientRect(),a=document.querySelector('#article').getBoundingClientRect();return {seen:e.top>=r.top-1&&e.bottom<=r.bottom+1,article:a.top>=-1&&a.top<innerHeight/2};});
+ await page.waitForTimeout(200);assert.deepEqual(await inRail(),{seen:true,article:true},`${lang} ${width}: linked chapter is not visible in the index`);
+ await page.evaluate(()=>{location.hash='number-passport';});await page.locator('#results a[href="#number-passport"][aria-current="page"]').waitFor();await page.waitForTimeout(200);
+ assert.equal((await inRail()).seen,true,`${lang} ${width}: the index did not follow the next chapter`);
+ // Filtering and changing language happen at the top of the rail, so the rail stays there.
+ const railTop=()=>page.locator('#reader-index').evaluate(e=>e.scrollTop);
+ await page.evaluate(()=>{location.hash='sea-vnm';});await page.locator('#results a[href="#sea-vnm"][aria-current="page"]').waitFor();
+ await page.locator('#indexJump').click();await page.waitForTimeout(100);assert.equal(await railTop(),0,`${lang} ${width}: Search / contents must show the search field`);assert.equal(await page.evaluate(()=>document.activeElement.id),'search');
+ for(const control of ['[data-group="region"]','[data-group="all"]',`[data-lang="${lang==='th'?'en':'th'}"]`]){await page.locator(control).first().click();await page.waitForTimeout(100);assert.equal(await railTop(),0,`${lang} ${width}: ${control} moved the index`);}
+}
 assert.deepEqual(errors,[]);await browser.close();console.log('Bible design: TH/EN phone/desktop, search, section navigation, SVG/image downloads, gallery and flat UI passed.');

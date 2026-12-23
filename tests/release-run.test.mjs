@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, existsSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {run, INTERRUPTED, localReleaseEnv} from '../scripts/lib/release-run.mjs';
+import {run, INTERRUPTED, NETWORK_DROP, localReleaseEnv} from '../scripts/lib/release-run.mjs';
 
 test('release children cannot measure an inherited BASE_URL instead of their pristine tree', async () => {
   const inherited = {...process.env, BASE_URL:'https://old-release.invalid', CARBON_ENV_PROBE:'retained'};
@@ -81,6 +81,33 @@ test('a real failure is not retried, even when a retry is allowed', async () => 
   assert.equal(attempts(path), 1, 'a real failure is tried once');
 });
 
+test('a dropped connection is retried once, and a refusal by Cloudflare is not', async () => {
+  const dropped = marker();
+  assert.equal(await run(process.execPath, ['-e', counting(dropped, `
+    if(seen===0){process.stderr.write('A fetch request failed, likely due to a connectivity issue.\\nfetch failed');process.exit(1);}
+  `)], {retryOnceOn: NETWORK_DROP, retryDelayMs: 1}), 0);
+  assert.equal(attempts(dropped), 2, 'the connection was given a second chance');
+
+  // Wrangler's own words for the same condition, copied from wrangler 4.171.
+  for (const words of ["The request to Cloudflare's API timed out", "Unable to resolve Cloudflare's API hostname"]) assert.match(words, NETWORK_DROP);
+
+  const refused = marker();
+  assert.notEqual(await run(process.execPath, ['-e', counting(refused, `
+    process.stderr.write('More than one account available but unable to select one in non-interactive mode.');
+    process.exit(1);
+  `)], {retryOnceOn: NETWORK_DROP, retryDelayMs: 1}), 0);
+  assert.equal(attempts(refused), 1, 'an account problem is not a network problem');
+});
+
+test('cancelling while waiting to retry ends the wait and starts nothing', async () => {
+  const path = marker(), controller = new AbortController(), started = Date.now();
+  // Abort only once the first attempt has run and had time to exit, however busy the machine is.
+  const watch = setInterval(() => { if (attempts(path)) { clearInterval(watch); setTimeout(() => controller.abort(), 1500); } }, 50);
+  assert.equal(await run(process.execPath, ['-e', counting(path, "process.stderr.write('fetch failed');process.exit(1);")], {retryOnceOn: NETWORK_DROP, retryDelayMs: 20000, signal: controller.signal}), 130);
+  assert.ok(Date.now() - started < 18000, 'the wait must not outlive the cancellation');
+  assert.equal(attempts(path), 1);
+});
+
 test('cancellation stops only owned descendants and is recorded without retry', async () => {
   const {spawn} = await import('node:child_process');
   const innocent = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], {stdio: 'ignore'});
@@ -106,7 +133,14 @@ test('cancellation stops only owned descendants and is recorded without retry', 
     // from an executable orphan without sending signals to unrelated processes.
     const {execFileSync} = await import('node:child_process');
     let state = '';
-    try { state = execFileSync('ps', ['-o', 'stat=', '-p', String(childPid)], {encoding: 'utf8'}).trim(); } catch {}
+    // On a busy machine a killed child can be seen part-way through exiting. Give it two seconds
+    // to finish; one that was never stopped is still running after any wait.
+    for (let i = 0; i < 40; i++) {
+      state = '';
+      try { state = execFileSync('ps', ['-o', 'stat=', '-p', String(childPid)], {encoding: 'utf8'}).trim(); } catch {}
+      if (!state || state.startsWith('Z')) break;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
     assert.ok(!state || state.startsWith('Z'), `owned child must be stopped, got ${state}`);
   } finally {
     innocent.kill();

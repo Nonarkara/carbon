@@ -174,3 +174,12 @@ body[data-sea-view=evidence] .workspace{display:grid}
 @media(min-width:1101px){#countryNumbers dd:not(.source-note){text-align:right}}
 /* The desktop panel is narrowest just above the breakpoint: the answer sits under its label there. */
 @media(min-width:1101px) and (max-width:1279px){#countryNumbers>div:has([data-rank="1"]){display:block}#countryNumbers dd:not(.source-note)[data-rank="1"]{text-align:left}}
+/* A reader whose browser text is set well above 16px gets more rows, not clipped names. The
+   query is in em, so it follows that setting; at ordinary text sizes it never applies. */
+@media(max-width:19.9em){
+ body:not(.dashboard) .workspace-bar{grid-template-columns:28px minmax(0,1fr);grid-template-areas:"brand right" "search search"}
+ body:not(.dashboard) .workspace-bar .top-right{justify-self:end}
+ html .scope-tools,html[lang=en] .scope-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .scope-tools>label:first-child,.scope-tools>label:nth-child(2){grid-column:1/-1}
+ .scope-tools>#fitRegion,.scope-tools select,body:not(.dashboard) .workspace-bar .search>select{font-size:1rem!important}
+}

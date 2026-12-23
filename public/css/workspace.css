@@ -46,6 +46,8 @@ body.dashboard[data-region]{display:block;overflow:hidden;height:100dvh;min-heig
 }
 .dashboard[data-region]>.top{position:relative;z-index:1400}
 body[data-embedded]>header.top{display:none}
+/* The mark names Thailand; with another place chosen, the selector beside it names the place. */
+body[data-region] .workspace-bar .brand .country{display:none}
 .workspace-bar .langs{flex-shrink:0}
 .workspace-bar .langs button,.dashboard .workspace-bar .langs button{width:auto;flex:1;white-space:nowrap}
 

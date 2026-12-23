@@ -118,5 +118,6 @@ test('the release names the production branch explicitly', async () => {
   assert.match(script, /assertBuiltTreeMatchesCommit/, 'the release must check the built tree against the commit');
   assert.match(script, /verdicts\.push\(\{name: 'the browser suites', ok: await run\('npm', \['run', 'test:browser:all', '--', '--no-build'\]/, 'the release must count the full browser suite as a blocking verdict');
   assert.ok(script.indexOf("step('browser flows')") < script.indexOf("step('upload')"), 'browser interactions must be checked before publication');
+  assert.ok(script.indexOf("step('publishing access')") > 0 && script.indexOf("step('publishing access')") < script.indexOf("step('unit tests')"), 'the release must know it can publish before it spends ten minutes measuring');
   assert.match(script, /runCommand\(command, args, \{\.\.\.options, env: localReleaseEnv\(\), signal: cancellation\.signal/, 'every release command must use an environment without an inherited BASE_URL');
 });
