@@ -169,6 +169,7 @@ User approved `docs/plans/NEXT_SCOPE_2026-11-25.md` core A–D. Execution preser
 
 - The net figure is the answer on the Thailand map and is its largest text; on the regional page the figure the map is showing leads the list. Both carry `data-rank`. `scripts/rank-and-box-browser-test.mjs` measures which figure leads, whether it is on the first screen, whether any figure leaves its box, and box fit. `--inject "<css>"` proves it can fail.
 - An independent review on 23 Dec returned REVISE: at 360 and 701px the regional answer ran into its neighbour, and at 200% text the Thai map label left its box. Both are fixed and the check now covers them.
+- The same reviewer's second round returned PASS. Three small changes came after it and were checked only by their author and the suites: the stacked answer row at 1101–1279px, figures above their source note on tablets, and extra guards in the check. Not covered by the review: real map tiles, Safari, Firefox, real devices, Thai wording.
 - The Bible index is a scrolling rail from 701px. Before this, a tablet page ran to 8,875px because the index stretched it.
 - Seven published values for Singapore, Brunei and Timor-Leste printed as "0" (Singapore's forest stock is 0.0028 Gt C). Regional values below 0.1 now keep two significant figures.
 - Forest Watch snapshot `v20261223` covers 23 November to 22 December 2026. Overlapping days rose from the 12 December snapshot because later satellite reports are added to earlier dates.
