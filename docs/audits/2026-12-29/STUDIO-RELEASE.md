@@ -80,3 +80,7 @@ Thai word "มาบวก" can split across two lines.
 Not verified: real phones and keyboards, Safari, Firefox, screen readers, browser zoom, print and a
 fluent Thai reading. Marked and Wrangler were updated; Playwright is held at 1.66.0 because 1.66.1
 needs a new browser download.
+The first release attempt stopped before uploading: the answer label had a 1.4 Thai line height
+(now 1.5), and removing the temporary release copy outran its 30-second limit on the spinning Data
+drive (now 30 minutes). A release on this drive spends many minutes on that clean-up.
+

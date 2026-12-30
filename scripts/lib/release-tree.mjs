@@ -133,7 +133,8 @@ export async function createPristineTree({commit, cwd} = {}) {
     commit: target,
     async remove() {
       try {
-        await exec('git', ['worktree', 'remove', '--force', dir], {cwd: root, timeout: 30000});
+        // Removing the installed packages takes minutes on a spinning disk.
+        await exec('git', ['worktree', 'remove', '--force', dir], {cwd: root, timeout: 1800000});
       } catch (error) {
         // A disposable directory is not permission to hide a failed unregister. Retain it
         // for inspection if Git still knows it; only an already-removed tree is harmless.
