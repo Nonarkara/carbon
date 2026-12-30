@@ -82,5 +82,12 @@ fluent Thai reading. Marked and Wrangler were updated; Playwright is held at 1.6
 needs a new browser download.
 The first release attempt stopped before uploading: the answer label had a 1.4 Thai line height
 (now 1.5), and removing the temporary release copy outran its 30-second limit on the spinning Data
-drive (now 30 minutes). A release on this drive spends many minutes on that clean-up.
+drive (then 30 minutes). A release on this drive spends many minutes on that clean-up.
+
+## Released
+
+`ce70991` is live on both domains (built 30 December, 03:52 UTC). Unit, browser (25 suites),
+spatial, deep (582 pages) and live checks passed, and `npm run test:release` passed afterwards. The
+receipt is marked failed for one reason: the clean-up ran past 30 minutes and was stopped, after the
+upload and live checks. The time limit is now removed, and the leftover copy was deleted by hand.
 
