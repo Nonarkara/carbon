@@ -106,7 +106,7 @@ await Promise.all(Array.from({length:6},async()=>{while(queue.length){
   if(c.task==='world')await page.locator(c.wins).filter({hasText:/\d/}).waitFor();
   if(c.task==='calculated'||c.task==='refused')await page.evaluate(()=>{document.querySelector('[data-tab=project]').click();document.querySelector('#example').click();});
   if(c.task==='calculated'||c.task==='refused')await page.locator('#boundaryInfo').waitFor({state:'visible'});
-  if(c.task==='calculated'||c.task==='gaps')await page.evaluate(()=>document.querySelector('[data-tab=calculate]').click()),await page.locator('#calculationForm [type=submit]').click();
+  if(c.task==='calculated'||c.task==='gaps'||c.task==='refused')await page.evaluate(()=>document.querySelector('[data-tab=calculate]').click()),await page.locator('#calculationForm [type=submit]').click();
   if(c.task==='refused'){await page.locator('#previous').fill('-5');await page.locator('#calculationForm [type=submit]').click();}
   if(c.large&&!c.task)await page.addStyleTag({content:'html{font-size:200%!important}'});
   if(inject)await page.addStyleTag({content:inject});
