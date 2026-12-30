@@ -48,7 +48,7 @@ export function initAbout({getLang,fmt}){
       ['emit',th?'ไฟทุกประเภท CO₂ ขั้นต้น (GFED)':'All fires, gross CO₂ (GFED)',mt(n.fire_co2_t)],
       ['emit',th?'เชื้อเพลิงฟอสซิล (ODIAC)':'Fossil fuels (ODIAC)',mt(n.fossil_c_t*C_TO_CO2)]];
     const max=Math.max(...rows.map(r=>r[2]));
-    const head=k=>`<p class="ab-side ${k}">${k==='absorb'?(th?'ด้านดูดซับ':'Taken up'):(th?'ด้านปล่อย · แสดงคู่กัน ไม่นำมาบวกกัน':'Released · shown side by side, never added')}</p>`;
+    const head=k=>`<p class="ab-side ${k}">${k==='absorb'?(th?'ด้านดูดซับ':'Taken up'):(th?'ด้านปล่อย · แสดงคู่กัน <span style="white-space:nowrap">ไม่นำมาบวกกัน</span>':'Released · shown side by side, never added')}</p>`;
     body.querySelector('#abLedger').innerHTML=head('absorb')+rows.map((r,i)=>(i===1?head('emit'):'')+`<div class="ab-row ${r[0]}"><span>${r[1]}</span><i style="width:${(100*r[2]/max).toFixed(1)}%"></i><b>${fmt(r[2],1)}</b></div>`).join('')+
       `<p class="ab-net">${th?'สุทธิของป่าตาม GFW':'Forest net, GFW'}: <b>${fmt(mt(n.gfw_net_mg_co2e/s.gfwYears),1)}</b> ${th?'ล้านตัน CO₂e ต่อปี (ติดลบ = ดูดซับสุทธิ)':'Mt CO₂e per year (negative = net sink)'} · ${th?'คาร์บอนสะสมในป่า':'forest carbon stock'} <b>${fmt(n.forest_agb_mg*AGB_TO_CO2E/1e9,2)}</b> ${th?`พันล้านตัน CO₂e (${s.cciYear})`:`billion t CO₂e (${s.cciYear})`}</p>`;
     const mon=n.fire_c_t_monthly,mx=Math.max(...mon),names=th?['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];

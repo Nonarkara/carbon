@@ -31,6 +31,13 @@ for(const lang of ['th','en']){
   if(!(w===360))cases.push({path:`/?lang=${lang}`,w,h,ready:home.ready,text:'M',large:true,task:'refused'});
   if(w<=1100)cases.push({path:`/?lang=${lang}`,w,h,ready:home.ready,text:'M',large:true,task:'world',wins:'.world-item[data-feed=noaa] .world-value'});
  }
+ // Forest Watch opened from the map tools: the alert area is the answer, on the country and on
+ // a province picked from its own list; closing the panel gives the rank back.
+ for(const [w,h] of [[360,740],[390,844],[768,1024],[1024,768],[1440,900],[1920,1080]]){
+  const base={path:`/?lang=${lang}`,w,h,ready:home.ready,text:'M',ranks:1};
+  if(w<=1100)cases.push({...base,answer:'watchArea',task:'watch-return'});
+  cases.push({...base,answer:'watchArea',task:'watch'},{...base,answer:'watchArea',task:'watch-province'},{...base,answer:'kNet',task:'watch-closed'});
+ }
  // Doubled text moves the home figures into a panel, so only the spill is judged there.
  for(const w of [360,390,1440])cases.push({path:`/?lang=${lang}`,w,h:844,ready:home.ready,text:'M',large:true});
  for(const w of [390,768,1024,1440,1920]){
@@ -101,6 +108,23 @@ await Promise.all(Array.from({length:6},async()=>{while(queue.length){
  try{
   await gotoRetry(page,target.base+c.path,{waitUntil:'domcontentloaded'});
   const ready=page.locator(c.ready).first();await ready.waitFor();if(c.text)await ready.filter({hasText:c.text}).waitFor();
+  if(c.task?.startsWith('watch')){
+   await page.evaluate(()=>document.querySelector('#openForestWatch').click());
+   await page.locator('#watchArea[data-rank="1"]').waitFor();
+   // Away to the map and back with the panel still open, then down to the figure again.
+   if(c.task==='watch-return'){
+    await page.evaluate(()=>document.querySelector('.bottom-nav [data-view=map]').click());await page.locator('#kNet[data-rank="1"]').waitFor({state:'attached'});
+    await page.evaluate(()=>{document.querySelector('.bottom-nav [data-tab=carbon]').click();document.querySelector('.forest-watch').scrollIntoView({block:'start'});});
+    await page.locator('#watchArea[data-rank="1"]').waitFor();
+   }
+   if(c.task==='watch-province'){
+    const before=await page.locator('#watchArea').textContent();
+    await page.evaluate(()=>document.querySelector('[data-watch-province]').click());
+    await page.waitForFunction(v=>document.querySelector('#watchArea[data-rank="1"]')?.textContent!==v,before);
+    await page.evaluate(()=>document.querySelector('.forest-watch').scrollIntoView({block:'start'}));
+   }
+   if(c.task==='watch-closed'){await page.evaluate(()=>{document.querySelector('#ledgerDetails').open=false;document.querySelector('#tabBody').scrollTop=0;scrollTo(0,0);});await page.locator('#kNet[data-rank="1"]').waitFor();}
+  }
   if(c.view)await page.selectOption('#seaView',c.view);
   if(c.task==='world')await page.evaluate(()=>document.querySelector('#worldMobile').click());
   if(c.task==='world')await page.locator(c.wins).filter({hasText:/\d/}).waitFor();

@@ -91,3 +91,12 @@ spatial, deep (582 pages) and live checks passed, and `npm run test:release` pas
 receipt is marked failed for one reason: the clean-up ran past 30 minutes and was stopped, after the
 upload and live checks. The time limit is now removed, and the leftover copy was deleted by hand.
 
+
+## Forest Watch and the Thai split, 30 December
+
+The two items left above are fixed. While the Forest Watch alert area is on screen it is the one
+answer (30px) and the national figure steps down; the rank follows what is visible, so no route in or
+out needs its own rule. "ไม่นำมาบวกกัน" no longer splits. The rank suite covers opening the panel,
+picking a province, returning from the map and closing it (234 page states), and fails if the figure
+is shrunk. A separate reviewer passed it; one minor note stands: a sliver of the figure behind the
+phone navigation still counts as on screen.

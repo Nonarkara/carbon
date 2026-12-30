@@ -195,6 +195,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     if(tverHTML)$('#ledger').insertAdjacentHTML('beforeend',tverHTML);
     if(S.sel.kind==='national'){const bars=digestBars();if(bars)$('#ledger').insertAdjacentHTML('beforeend',bars);}
     $('#ledger').insertAdjacentHTML('beforeend',sourceHealthHTML({manifest:S.manifest,status:optionalStatus,paths:optionalPaths,resourceStatus,watch:watchData,registry:registry.data(),lang:getLang(),esc}));
+    watchAnswer();
     $('#ledger').querySelectorAll('[data-retry-source]').forEach(button=>button.onclick=()=>loadOptional(button.dataset.retrySource));
     const retryRegistry=$('#ledger [data-retry-registry]');if(retryRegistry)retryRegistry.onclick=()=>{retryRegistry.disabled=true;registry.retry().then(()=>{applyMetricLabels();render();}).catch(()=>render());};
     $('#selectionName').textContent=S.sel.kind==='province'||S.sel.kind==='national'?placeName(s):getLang()==='th'?'พื้นที่ที่เลือก':'Selected area';
@@ -316,6 +317,16 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     $('#provinceRanking').innerHTML=[...S.data.provinces].sort((a,b)=>(value(b)??-Infinity)-(value(a)??-Infinity)).map(p=>`<button class="province-row" data-province="${p.pcode}"><span>${esc(placeName(p))}</span><b>${fmtVal(value(p))}</b><small>${unit} · ${source} · ${esc(t('globalRef'))}</small></button>`).join('');
     $('#provinceRanking').querySelectorAll('button').forEach(b=>b.onclick=()=>select({kind:'province',code:b.dataset.province}));
   }
+  // One answer per screen: while the Forest Watch alert area is on screen it is that answer, and
+  // the national figure steps down to support. It follows what is visible, so every route in or
+  // out (tabs, map, ranking, closing the panel, scrolling) hands the rank over without its own rule.
+  function rankAnswer(area,shown){
+    $('#kNet').dataset.rank=shown?'2':'1';
+    if(shown)area.dataset.rank='1';else if(area)delete area.dataset.rank;
+  }
+  const watchSeen=new IntersectionObserver(seen=>{const {target,isIntersecting}=seen.at(-1);rankAnswer(target,isIntersecting);});
+  // Each render rebuilds the panel, so the new figure is watched and the old one dropped.
+  function watchAnswer(){watchSeen.disconnect();const area=$('#watchArea');if(area)watchSeen.observe(area);else rankAnswer(null,false);}
   $('#openForestWatch').onclick=()=>Promise.all([ready,watchReady]).then(()=>{
     setDrawing(false);
     onSelect();
