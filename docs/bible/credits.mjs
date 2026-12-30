@@ -48,7 +48,7 @@ export function creditFigures(lang){
 <text x="162" y="46" font-size="12">พลังงานออกจากระบบไปยังอวกาศตรงนี้</text>
 <rect x="14" y="72" width="572" height="96" fill="#eef2f7" stroke="#161616" stroke-width="2"/>
 <text x="24" y="94" font-size="13" font-weight="600">สตราโตสเฟียร์</text>
-<text x="24" y="111" font-size="10.5">12–50 กม.</text>
+<text x="24" y="111" font-size="10.5">16–50 กม.</text>
 <rect x="14" y="120" width="136" height="24" fill="#ffd9a0" stroke="#161616" stroke-width="2"/>
 <text x="24" y="136" font-size="10.5">โอโซน (O₃)</text>
 <text x="162" y="94" font-size="12.5" font-weight="600">ชั้นโอโซนอยู่ที่นี่ ในสตราโตสเฟียร์</text>
@@ -57,11 +57,11 @@ export function creditFigures(lang){
 <text x="162" y="152" font-size="11">ชั้นนี้อยู่เหนือสภาพอากาศ และไม่ใช่สิ่งที่เครดิตเคลื่อนย้าย</text>
 <rect x="14" y="168" width="572" height="132" fill="#dceaf4" stroke="#161616" stroke-width="2"/>
 <text x="24" y="192" font-size="13" font-weight="600">โทรโพสเฟียร์</text>
-<text x="24" y="209" font-size="10.5">0–12 กม.</text>
+<text x="24" y="209" font-size="10.5">0–16 กม.</text>
 <circle cx="40" cy="240" r="4" fill="#bd251b"/><circle cx="56" cy="252" r="4" fill="#bd251b"/><circle cx="44" cy="264" r="4" fill="#bd251b"/>
 <text x="70" y="258" font-size="10.5">CO₂</text>
 <text x="162" y="192" font-size="12.5" font-weight="600">ชั้นที่เราอาศัยอยู่ สภาพอากาศเกิดที่นี่</text>
-<text x="162" y="210" font-size="11">ภูมิอุณหภูมิเรือนเกิดเกือบทั้งหมดที่นี่</text>
+<text x="162" y="210" font-size="11">ปรากฏการณ์เรือนกระจกเกิดเกือบทั้งหมดที่นี่</text>
 <text x="162" y="228" font-size="11">CO₂ ดูดกลืนรังสีอินฟราเรดที่ออกจากพื้นผิว แล้วปล่อยกลับลงมาส่วนหนึ่ง</text>
 <text x="162" y="244" font-size="11">พลังงานจึงออกไปยังอวกาศน้อยลง</text>
 <text x="162" y="270" font-size="11">เครดิตไม่ได้ไปยกเลิกแก๊สที่อยู่ในอากาศแล้ว</text>
@@ -102,7 +102,7 @@ ${[['ไม่มีวันที่','แผนลอย ๆ ที่ไม�
 <text x="162" y="46" font-size="12">Energy leaves to space here.</text>
 <rect x="14" y="72" width="572" height="96" fill="#eef2f7" stroke="#161616" stroke-width="2"/>
 <text x="24" y="94" font-size="13" font-weight="600">Stratosphere</text>
-<text x="24" y="111" font-size="10.5">12–50 km</text>
+<text x="24" y="111" font-size="10.5">16–50 km</text>
 <rect x="14" y="120" width="136" height="24" fill="#ffd9a0" stroke="#161616" stroke-width="2"/>
 <text x="24" y="136" font-size="10.5">Ozone (O₃)</text>
 <text x="162" y="94" font-size="12.5" font-weight="600">The ozone layer sits here, in the stratosphere</text>
@@ -111,7 +111,7 @@ ${[['ไม่มีวันที่','แผนลอย ๆ ที่ไม�
 <text x="162" y="152" font-size="11">It is above the weather, and it is not what a credit moves.</text>
 <rect x="14" y="168" width="572" height="132" fill="#dceaf4" stroke="#161616" stroke-width="2"/>
 <text x="24" y="192" font-size="13" font-weight="600">Troposphere</text>
-<text x="24" y="209" font-size="10.5">0–12 km</text>
+<text x="24" y="209" font-size="10.5">0–16 km</text>
 <circle cx="40" cy="240" r="4" fill="#bd251b"/><circle cx="56" cy="252" r="4" fill="#bd251b"/><circle cx="44" cy="264" r="4" fill="#bd251b"/>
 <text x="70" y="258" font-size="10.5">CO₂</text>
 <text x="162" y="192" font-size="12.5" font-weight="600">The layer we live in — the weather happens here</text>

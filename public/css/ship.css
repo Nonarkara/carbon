@@ -37,7 +37,7 @@ body.dashboard{font-size:1rem}
  /* The brand column sizes to the mark and wordmark; a fixed 140px floor made the selector slide under Read at 1101px. */
  .dashboard .workspace-bar{grid-template-columns:max-content minmax(160px,380px) max-content;justify-content:start}
  .dashboard .quick-tools>.btn,.dashboard .quick-tools .map-tools>summary{font-size:var(--text-meta);padding:2px 10px;white-space:nowrap}
- .dashboard .top>.advanced-tools{order:2;position:relative;right:auto;bottom:auto;flex:0 0 auto;z-index:1300;font-size:var(--text-meta)}
+ .dashboard .top>.advanced-tools{position:relative;right:auto;bottom:auto;flex:0 0 auto;z-index:1300;font-size:var(--text-meta)}
  .dashboard .top>.advanced-tools>summary{font-size:var(--text-meta);padding:2px 10px;white-space:nowrap}
 }
 
@@ -91,11 +91,11 @@ body.dashboard{font-size:1rem}
  .dashboard .search{order:2;flex:1 0 100%;width:100%}
  .dashboard .quick-tools>.btn,.dashboard .map-tools>summary{font-size:var(--text-meta);line-height:1.5;min-height:44px;padding:6px}
  .dashboard .advanced-tools{display:none}.dashboard .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;border-bottom:1px solid var(--ink)}
- .dashboard .kpis dl{min-width:0;padding:6px 12px;margin:0}.dashboard .kpis dl:nth-child(3){border-left:2px solid var(--ink)}
+ .dashboard .kpis dl{min-width:0;padding:6px 12px;margin:0}
  /* A phone held the four figures in a strip that scrolled sideways: absorption and emission, the
     pair this map exists to show, sat off-screen with nothing saying they were there. Two by two,
     every figure is on the first screen and the pairs read as pairs: what is here, what it does. */
- @media(max-width:700px){.dashboard .kpis{grid-template-columns:1fr 1fr}.dashboard .kpis dl{min-width:0;border-bottom:1px solid var(--rule)}.dashboard .kpis dl:nth-child(3){border-left:0}}
+ @media(max-width:700px){.dashboard .kpis{grid-template-columns:1fr 1fr}.dashboard .kpis dl{min-width:0;border-bottom:1px solid var(--rule)}}
  .dashboard .stage{display:block;position:relative;height:auto;min-height:0}
  .dashboard .stage .map-wrap{height:max(340px,calc(100dvh - 290px));min-height:340px;width:100%}
  .dashboard .stage .rail,.dashboard .stage .world-rail{display:none;width:100%;height:auto;max-height:none;overflow:visible}
@@ -180,3 +180,22 @@ body.dashboard{font-size:1rem}
 .dashboard .kpis dd[data-rank="1"]{font-size:var(--text-answer)}
 .dashboard .brand h1{font-size:var(--text-support)}
 @media(max-width:360px){.dashboard .kpis dd[data-rank="1"]{font-size:1.857rem}}
+/* A value still to be entered is a prompt, not an answer. */
+.dashboard .kpis dd[data-rank][data-status=pending]{font-size:var(--text-body)}
+/* While a province ranking is open the national figure is context for it, not the answer. */
+.dashboard[data-provinces=open] .kpis dd[data-rank="1"]{font-size:var(--text-support)}
+/* On a phone the world feeds are their own page, so Thailand's figures leave it and the
+   concentration every other feed depends on leads. */
+@media(max-width:1100px){
+ .dashboard[data-view=world]>.kpis,.dashboard[data-view=world]>.verdict{display:none}
+ .dashboard .world-item[data-feed=noaa] .world-value{font-size:var(--text-answer)}
+}
+/* The calculated result scrolls into view as one card, clear of the fixed navigation. */
+#result{scroll-margin-top:8px}#result:focus{outline:none}
+[aria-invalid=true]{border-color:var(--focus)!important;outline:1px solid var(--focus)}
+/* On a phone the figure strip scrolls away with the form, so the result card is the answer there,
+   and a message stays above the fixed navigation until its own place is reached. */
+@media(max-width:700px){
+ .result-value{font-size:var(--text-answer)}
+ #message{position:sticky;bottom:calc(57px + env(safe-area-inset-bottom));z-index:10}
+}

@@ -22,7 +22,6 @@ import {execFileSync, execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {mkdtemp, rm, mkdir, appendFile, readFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
-import {tmpdir} from 'node:os';
 import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -115,7 +114,10 @@ export function assertCleanTree(cwd) {
 export async function createPristineTree({commit, cwd} = {}) {
   const root = cwd ?? repoRoot();
   const target = headCommit(root, commit ?? 'HEAD');
-  const parent = await mkdtemp(join(tmpdir(), 'carbon-release-'));
+  // Beside the repository, so it stays on the repository's own drive. The system temporary
+  // directory is the Mac Studio's internal SSD, which may never hold a checkout. It must not sit
+  // inside the repository either: Node would then resolve packages from the caller's node_modules.
+  const parent = await mkdtemp(join(dirname(root), '.carbon-release-'));
   const dir = join(parent, 'tree');
   try {
     await exec('git', ['worktree', 'add', '--detach', dir, target.sha], {cwd: root});

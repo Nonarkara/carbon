@@ -86,7 +86,10 @@ body.dashboard button:active,body.dashboard .btn:active {transform:none}
 /* On a touch screen :hover sticks to whatever was tapped last, so the yellow row stayed lit after the finger left. */
 .dashboard .province-row:focus-visible {background:var(--signal)}
 @media (hover:hover) and (pointer:fine) {.dashboard .province-row:hover {background:var(--signal)}}
-.dashboard .province-row b {font-size:13px}
+.dashboard .province-row b {font-size:15px;font-weight:600}
+/* The map credit is a licence duty: it has to be readable on either basemap. */
+.dashboard .leaflet-control-attribution {background:var(--paper)!important;color:var(--ink)!important}
+.dashboard .leaflet-control-attribution a {color:var(--ink)!important}
 .dashboard .province-row small {font-size:10px;color:var(--ink-low)}
 .dashboard .layer-panel,.dashboard .overlay-legend {background:var(--paper);border:1px solid var(--structure);box-shadow:none}
 .dashboard .map-caption {border-left-color:var(--signal)}

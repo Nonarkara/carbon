@@ -20,7 +20,16 @@ const views=[['','forest'],['&country=THA&metric=forest_net_t_yr','net'],['&coun
 const cases=[];
 for(const lang of ['th','en']){
  for(const [w,h] of [[360,740],[390,844],[701,1024],[768,1024],[1024,768],[1440,900],[1920,1080]])cases.push({path:`/?lang=${lang}`,w,h,...home});
- for(const [w,h] of [[360,740],[390,844],[701,1024],[900,1024],[1100,800],[1101,800],[1440,900],[1920,1080]])for(const [q,answer] of views)cases.push({path:`/sea?lang=${lang}${q}`,w,h,...sea,answer});
+ for(const [w,h] of [[360,740],[390,844],[701,1024],[900,1024],[1100,800],[1101,800],[1440,900],[1920,1080]])for(const [q,answer] of views){
+  // Below the split a reader lands on the map, so the map is judged as it opens and the evidence after.
+  cases.push({path:`/sea?lang=${lang}${q}`,w,h,...sea,answer});
+  if(w<=1100)cases.push({path:`/sea?lang=${lang}${q}`,w,h,...sea,answer,view:'evidence'});
+ }
+ for(const [w,h] of [[360,740],[390,844],[768,1024],[1024,768],[1440,900]]){
+  cases.push({path:`/?lang=${lang}`,w,h,ready:home.ready,text:'M',...(w<=700?{large:true,wins:'.result-value'}:{ranks:1,answer:'periodValue'}),task:'calculated'});
+  cases.push({path:`/?lang=${lang}`,w,h,ready:home.ready,text:'M',large:true,task:'gaps'});
+  if(w<=1100)cases.push({path:`/?lang=${lang}`,w,h,ready:home.ready,text:'M',large:true,task:'world',wins:'.world-item[data-feed=noaa] .world-value'});
+ }
  // Doubled text moves the home figures into a panel, so only the spill is judged there.
  for(const w of [360,390,1440])cases.push({path:`/?lang=${lang}`,w,h:844,ready:home.ready,text:'M',large:true});
  for(const w of [390,768,1024,1440,1920]){
@@ -29,7 +38,7 @@ for(const lang of ['th','en']){
   cases.push({path:`/research-${lang}.html`,w,h:900,ready:'.research-layout',boxes:['.research-diagram','.audit-diagram','.sys-lane']});
  }
 }
-const measure=({boxes,answer,large})=>{
+const measure=({boxes,answer,large,wins,task})=>{
  const shown=e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest('.sr-only,.leaflet-container,[aria-hidden=true]');
  const texts=root=>{const out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){const e=w.currentNode.parentElement;if(!w.currentNode.data.trim()||!shown(e)||e.closest('option,script,style'))continue;const g=document.createRange();g.selectNodeContents(w.currentNode);const r=g.getBoundingClientRect();if(r.width>1&&r.height>1)out.push({e,r,text:w.currentNode.data.trim().slice(0,30),size:parseFloat(getComputedStyle(e).fontSize)});}return out;};
  const problems=[];
@@ -46,6 +55,18 @@ const measure=({boxes,answer,large})=>{
   if(named!==answer)problems.push(`the answer shown is ${named}, not ${answer}`);
   const floor=Math.min(one,...two);
   for(const t of seen)if(!t.e.closest('[data-rank]')&&t.size>floor+.1)problems.push(`unranked "${t.text}" is ${t.size}px, louder than an answer at ${floor}px`);
+ }
+ // A view whose answer is one feed or card among several: it must still be the loudest thing there.
+ if(wins){const seen=texts(document.body).filter(t=>t.r.top<innerHeight&&t.r.bottom>0),mine=Math.max(0,...seen.filter(t=>t.e.closest(wins)).map(t=>t.size)),other=Math.max(...seen.filter(t=>!t.e.closest(wins)).map(t=>t.size));if(mine<other*1.2)problems.push(`${wins} is ${mine}px beside ${other}px: nothing wins`);}
+ const onScreen=e=>{const b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+Math.min(b.height/2,20);return b.width>0&&b.top>=0&&b.top<innerHeight&&e.contains(document.elementFromPoint(x,y));};
+ // Calculate must show its answer, or say which fields are empty and go to the first.
+ if(task==='calculated'&&!onScreen(document.querySelector('.result-value')))problems.push('the calculated result is off the screen or covered');
+ if(task==='gaps'){
+  const bad=[...document.querySelectorAll('#calculationForm [aria-invalid=true]')],note=document.querySelector('#message');
+  if(!bad.length)problems.push('no empty field is marked');
+  else{if(document.activeElement!==bad[0])problems.push('focus did not go to the first empty field');if(!onScreen(bad[0]))problems.push('the first empty field is off the screen or covered');}
+  for(const e of bad){const name=e.closest('.field').querySelector('span').textContent;if(!note.textContent.includes(name))problems.push(`the message does not name "${name}"`);}
+  if(!onScreen(note))problems.push('the message is off the screen or covered');
  }
  // Neighbours may touch but never overlap: a figure on its own label, a menu on the search button.
  const overlap=es=>es.forEach((e,i)=>es.slice(i+1).forEach(f=>{const p=e.getBoundingClientRect(),q=f.getBoundingClientRect(),x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>1&&y>1)problems.push(`"${(e.textContent.trim()||e.id||e.className).slice(0,20)}" and "${(f.textContent.trim()||f.id||f.className).slice(0,20)}" overlap by ${Math.round(x)}x${Math.round(y)}px`);}));
@@ -75,15 +96,20 @@ const measure=({boxes,answer,large})=>{
 };
 const target=await measurementTarget(),browser=await chromium.launch(),failures=[],queue=[...cases];
 await Promise.all(Array.from({length:6},async()=>{while(queue.length){
- const c=queue.shift(),page=await browser.newPage({viewport:{width:c.w,height:c.h}}),where=`${c.path} @${c.w}`;
+ const c=queue.shift(),page=await browser.newPage({viewport:{width:c.w,height:c.h}}),where=[c.path,c.view,c.task,`@${c.w}`].filter(Boolean).join(' ');
  try{
   await gotoRetry(page,target.base+c.path,{waitUntil:'domcontentloaded'});
   const ready=page.locator(c.ready).first();await ready.waitFor();if(c.text)await ready.filter({hasText:c.text}).waitFor();
-  if(c.path.startsWith('/sea')&&c.w<=1100)await page.selectOption('#seaView','evidence');
-  if(c.large)await page.addStyleTag({content:'html{font-size:200%!important}'});
+  if(c.view)await page.selectOption('#seaView',c.view);
+  if(c.task==='world')await page.evaluate(()=>document.querySelector('#worldMobile').click());
+  if(c.task==='world')await page.locator(c.wins).filter({hasText:/\d/}).waitFor();
+  if(c.task==='calculated')await page.evaluate(()=>{document.querySelector('[data-tab=project]').click();document.querySelector('#example').click();});
+  if(c.task==='calculated')await page.locator('#boundaryInfo').waitFor({state:'visible'});
+  if(c.task==='calculated'||c.task==='gaps')await page.evaluate(()=>document.querySelector('[data-tab=calculate]').click()),await page.locator('#calculationForm [type=submit]').click();
+  if(c.large&&!c.task)await page.addStyleTag({content:'html{font-size:200%!important}'});
   if(inject)await page.addStyleTag({content:inject});
   await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(250);
-  const {problems,ranked}=await page.evaluate(measure,{boxes:c.boxes,answer:c.answer,large:c.large});
+  const {problems,ranked}=await page.evaluate(measure,{boxes:c.boxes,answer:c.answer,large:c.large,wins:c.wins,task:c.task});
   if(c.ranks&&ranked<c.ranks)problems.push(`${ranked} ranked answers, expected ${c.ranks}`);
   failures.push(...problems.map(p=>`${where} · ${p}`));
  }catch(e){failures.push(`${where} · ${e.message.split('\n')[0]}`);}

@@ -195,3 +195,13 @@ GitHub carries the code, the plans and the derived public data. These stay outsi
 | Generated pages (`bible.html`, `guide-*`, `research-*`, `version.json`) | `npm run build` |
 
 Check the Studio copy with `npm run build && npm test` before the first release. Older local `codex/*` branches on the laptop are fully merged into main and need not move.
+
+## Working from the Data drive · 29 December 2026
+
+The checkout is now `/Volumes/Data/Projects/carbon` on the Studio's Data drive. Releases build beside it too (`.carbon-release-*`), never on the system disk. Rules that came out of this pass:
+
+- **Judge a screen as it opens.** The rank suite had been switching the regional page to another view before measuring, so the first screen a phone sees had no answer and no test said so. New views get a case in `scripts/rank-and-box-browser-test.mjs` in their default state.
+- **A feed that changed shape is a fault, not an outage.** `upstream format changed` fails the release smoke; `upstream unavailable` does not.
+- **Refresh the stored world figures with `node scripts/ingest/world_snapshot.mjs`.** It writes nothing unless every feed was fetched.
+
+Findings and what was kept on purpose: `docs/audits/2026-12-29/STUDIO-RELEASE.md`.

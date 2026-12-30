@@ -65,7 +65,7 @@ function summary(){
  $('#stockValue').textContent=state.result?fmt(state.result.after):t('noStock');
  $('#periodValue').textContent=state.result?fmt(state.result.net):'—';
  $('#stockValue').nextElementSibling.querySelector('small').textContent=state.result?`${state.sample?t('sampleBadge'):t('manual')} · ${state.input.end}`:t('stockHint');
- $('#periodValue').nextElementSibling.querySelector('small').textContent=state.result?`${state.input.start} → ${state.input.end} · tCO₂e`:t('periodHint');
+ $('#periodValue').nextElementSibling.querySelector('small').textContent=state.result?`${state.sample?t('sampleBadge')+' · ':''}${state.input.start} → ${state.input.end}`:t('periodHint');
  $('#sampleNote').hidden=!state.sample;$('#exportBoundary').disabled=!state.boundary;
  $('#boundaryInfo').hidden=!state.boundary;
  if(state.boundary){$('#boundaryInfo').textContent=`${t('boundaryReady')} · ${fmt(state.boundary.hectares)} ${t('ha')} / ${fmt(state.boundary.rai)} ${t('rai')} · ${state.boundary.featureCount} ${t('features')} · ${state.boundaryFile?.name||t('sampleBadge')}`;}
@@ -119,13 +119,19 @@ $('#reset').onclick=()=>{evidenceTask.cancel();landscape.clearProjectSelection()
 $('#boundaryFile').onchange=async e=>{const revision=++sessionRevision;if(!e.target.files[0])return;try{const f=await readFile(e.target.files[0]);if(revision!==sessionRevision)return;message(getLang()==='th'?'กำลังตรวจขอบเขต…':'Validating boundary…');const b=await evidenceTask.run('boundary',JSON.parse(f.text));if(revision!==sessionRevision)return;cancelHash();clearPlots();state.boundary=b;state.boundaryFile={name:f.name,sha256:f.sha256,tier:'user-import',importedAt:new Date().toISOString()};invalidate();redrawBoundary();summary();message(t('boundaryReady'));}catch(err){if(revision===sessionRevision)error(err);}finally{e.target.value='';}};
 $('#exportBoundary').onclick=()=>{if(state.boundary)download('assessment-boundary.geojson',JSON.stringify(state.boundary.geojson,null,2),'application/geo+json');};
 $('#calculationForm').addEventListener('input',e=>{
- sessionRevision++;evidenceTask.cancel();message('');invalidate();
+ sessionRevision++;evidenceTask.cancel();message('');invalidate();e.target.removeAttribute('aria-invalid');
  if(e.target.id==='unit'){$('#previous').value='';$('#current').value='';$('#inputSource').value='';state.plotUsed=false;message(getLang()==='th'?'เปลี่ยนหน่วยแล้ว กรุณากรอกค่าฐานและค่าติดตามผลใหม่':'Unit changed. Enter baseline and monitoring values again.');}
  if(e.target.id==='group'&&state.plotUsed){$('#current').value='';$('#inputSource').value='';state.plotUsed=false;message(getLang()==='th'?'เปลี่ยนกลุ่มพรรณไม้แล้ว กรุณาระบุค่ามวลชีวภาพที่เหมาะสม':'Tree group changed. Supply an appropriate biomass estimate.');}
  if(e.target.id==='current')state.plotUsed=false;
  fields();
 });
-$('#calculationForm').onsubmit=e=>{e.preventDefault();try{invalidate();const input=formState();if(!input.source)throw Error('missing:source');const result=calculate(input);if(result.fireApplies&&!input.fireSource)throw Error('missing:fireSource');state.input=input;state.result=result;summary();renderResult();message('');}catch(err){error(err);}};
+// Name every empty field by its own label and go to the first; one code for six gaps helps nobody.
+function missingFields(){
+ const fire=!$('#fireInput').hidden,ids=['start','end','previous','current','inputSource','burnedPercent','canopyDeath',...(fire?['fireEmissions','fireSource']:[])];
+ return ids.map(id=>$('#'+id)).filter(e=>{const empty=!e.value.trim()||e.value==='unknown';empty?e.setAttribute('aria-invalid','true'):e.removeAttribute('aria-invalid');return empty;});
+}
+$('#calculationForm').onsubmit=e=>{e.preventDefault();const gaps=missingFields();if(gaps.length){invalidate();message(`${getLang()==='th'?'ยังขาด':'Still needed'}: ${gaps.map(e=>e.closest('.field').querySelector('span').textContent).join(' · ')}`);gaps[0].focus({preventScroll:true});gaps[0].closest('.field').scrollIntoView({block:'center',behavior:'instant'});return;}
+ try{invalidate();const input=formState();if(!input.source)throw Error('missing:source');const result=calculate(input);if(result.fireApplies&&!input.fireSource)throw Error('missing:fireSource');state.input=input;state.result=result;summary();renderResult();message('');$('#result').focus({preventScroll:true});$('#result').scrollIntoView({block:'start',behavior:'instant'});}catch(err){error(err);}};
 $('#plotFile').onchange=async e=>{const revision=++sessionRevision;if(!e.target.files[0])return;try{if(!state.boundary)throw Error(t('needBoundary'));if(!$('#equationConfirmed').checked)throw Error(t('confirmEquation'));const f=await readFile(e.target.files[0]),rows=parseCSV(f.text),estimate=plotEstimate(rows,state.boundary.hectares);if(revision!==sessionRevision)return;clearPlots();invalidate();state.rows=rows;state.plots=estimate;state.plotFile={name:f.name,sha256:f.sha256,tier:'user-import',importedAt:new Date().toISOString()};$('#usePlots').disabled=false;renderPlots();message('');}catch(err){if(revision===sessionRevision)error(err);}finally{e.target.value='';}};
 $('#equationConfirmed').onchange=()=>{evidenceTask.cancel();message('');sessionRevision++;dirty=true;if(!$('#equationConfirmed').checked){clearPlots();invalidate();}};
 $('#usePlots').onclick=()=>{if(!state.plots)return;evidenceTask.cancel();sessionRevision++;const changedUnit=$('#unit').value!=='agb'||$('#group').value!=='general';if(changedUnit)$('#previous').value='';$('#unit').value='agb';$('#group').value='general';$('#current').value=state.plots.agbTonnes;$('#inputSource').value=`${state.plotFile?.name||t('imported')} · Ogawa (1965), TGO v2`;state.plotUsed=true;invalidate();fields();tab('calculate');if(changedUnit)message(getLang()==='th'?'ผลแปลงเป็น AGB กรุณากรอกค่าฐานในหน่วยตัน AGB ใหม่':'Plot estimate is AGB. Enter the baseline again in tonnes AGB.');};

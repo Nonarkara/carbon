@@ -52,3 +52,5 @@ body.guide.research{max-width:1200px;padding:0 32px;--chrome:43px}
 .research-diagram,.audit-diagram,.sysmap{max-width:34rem}
 /* The step arrow owns the right margin, so no sentence runs under it. */
 .research-diagram li{padding-right:48px}
+.research-toc{scroll-margin-top:calc(var(--chrome) + 12px)}.research .research-jump{margin:0 0 16px;font-weight:600}
+.thesis dt:nth-of-type(2)+dd{font-size:18px;line-height:1.7}

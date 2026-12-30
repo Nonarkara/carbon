@@ -2,169 +2,164 @@
   "feeds": {
     "noaa": {
       "id": "noaa",
-      "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_trend_gl.txt",
       "source": "NOAA GML",
+      "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_trend_gl.txt",
       "cadence": "daily",
       "unit": "ppm",
-      "ttl": 21600,
-      "value": 427.98,
-      "observedAt": "2026-09-24",
+      "value": 428.62,
+      "observedAt": "2026-12-27",
       "kind": "deseasonalized trend",
       "series": [
         {
-          "date": "2026-08-26",
-          "value": 427.81
+          "date": "2026-11-28",
+          "value": 428.41
         },
         {
-          "date": "2026-08-27",
-          "value": 427.81
+          "date": "2026-11-29",
+          "value": 428.42
         },
         {
-          "date": "2026-08-28",
-          "value": 427.82
+          "date": "2026-11-30",
+          "value": 428.43
         },
         {
-          "date": "2026-08-29",
-          "value": 427.83
+          "date": "2026-12-01",
+          "value": 428.43
         },
         {
-          "date": "2026-08-30",
-          "value": 427.83
+          "date": "2026-12-02",
+          "value": 428.44
         },
         {
-          "date": "2026-08-31",
-          "value": 427.84
+          "date": "2026-12-03",
+          "value": 428.45
         },
         {
-          "date": "2026-09-01",
-          "value": 427.84
+          "date": "2026-12-04",
+          "value": 428.45
         },
         {
-          "date": "2026-09-02",
-          "value": 427.85
+          "date": "2026-12-05",
+          "value": 428.46
         },
         {
-          "date": "2026-09-03",
-          "value": 427.85
+          "date": "2026-12-06",
+          "value": 428.47
         },
         {
-          "date": "2026-09-04",
-          "value": 427.86
+          "date": "2026-12-07",
+          "value": 428.48
         },
         {
-          "date": "2026-09-05",
-          "value": 427.86
+          "date": "2026-12-08",
+          "value": 428.48
         },
         {
-          "date": "2026-09-06",
-          "value": 427.87
+          "date": "2026-12-09",
+          "value": 428.49
         },
         {
-          "date": "2026-09-07",
-          "value": 427.88
+          "date": "2026-12-10",
+          "value": 428.5
         },
         {
-          "date": "2026-09-08",
-          "value": 427.88
+          "date": "2026-12-11",
+          "value": 428.5
         },
         {
-          "date": "2026-09-09",
-          "value": 427.89
+          "date": "2026-12-12",
+          "value": 428.51
         },
         {
-          "date": "2026-09-10",
-          "value": 427.89
+          "date": "2026-12-13",
+          "value": 428.52
         },
         {
-          "date": "2026-09-11",
-          "value": 427.9
+          "date": "2026-12-14",
+          "value": 428.53
         },
         {
-          "date": "2026-09-12",
-          "value": 427.91
+          "date": "2026-12-15",
+          "value": 428.53
         },
         {
-          "date": "2026-09-13",
-          "value": 427.91
+          "date": "2026-12-16",
+          "value": 428.54
         },
         {
-          "date": "2026-09-14",
-          "value": 427.92
+          "date": "2026-12-17",
+          "value": 428.55
         },
         {
-          "date": "2026-09-15",
-          "value": 427.92
+          "date": "2026-12-18",
+          "value": 428.56
         },
         {
-          "date": "2026-09-16",
-          "value": 427.93
+          "date": "2026-12-19",
+          "value": 428.56
         },
         {
-          "date": "2026-09-17",
-          "value": 427.93
+          "date": "2026-12-20",
+          "value": 428.57
         },
         {
-          "date": "2026-09-18",
-          "value": 427.94
+          "date": "2026-12-21",
+          "value": 428.58
         },
         {
-          "date": "2026-09-19",
-          "value": 427.95
+          "date": "2026-12-22",
+          "value": 428.58
         },
         {
-          "date": "2026-09-20",
-          "value": 427.95
+          "date": "2026-12-23",
+          "value": 428.59
         },
         {
-          "date": "2026-09-21",
-          "value": 427.96
+          "date": "2026-12-24",
+          "value": 428.6
         },
         {
-          "date": "2026-09-22",
-          "value": 427.96
+          "date": "2026-12-25",
+          "value": 428.61
         },
         {
-          "date": "2026-09-23",
-          "value": 427.97
+          "date": "2026-12-26",
+          "value": 428.61
         },
         {
-          "date": "2026-09-24",
-          "value": 427.98
+          "date": "2026-12-27",
+          "value": 428.62
         }
       ],
-      "fetchedAt": "2026-09-25T20:29:01.708Z",
-      "tier": "reference"
+      "tier": "reference",
+      "fetchedAt": "2026-12-28T18:52:53.861Z",
+      "ttl": 21600
     },
     "intensity": {
       "id": "intensity",
-      "url": "https://api.carbonintensity.org.uk/intensity",
       "source": "NESO Carbon Intensity API",
+      "url": "https://api.carbonintensity.org.uk/intensity",
       "cadence": "30 min",
       "unit": "gCO₂/kWh",
-      "ttl": 900,
-      "value": 187,
-      "observedAt": "2026-09-25T19:30Z",
-      "validTo": "2026-09-25T20:00Z",
+      "value": 87,
+      "observedAt": "2026-12-28T18:00Z",
+      "validTo": "2026-12-28T18:30Z",
       "kind": "estimated actual",
-      "fetchedAt": "2026-09-25T20:29:01.709Z",
-      "tier": "reference"
+      "tier": "reference",
+      "fetchedAt": "2026-12-28T18:52:53.861Z",
+      "ttl": 900
     },
     "rggi": {
       "id": "rggi",
-      "url": "https://www.rggi.org/auctions/auction-results",
       "source": "RGGI",
+      "url": "https://www.rggi.org/auctions/auction-results",
       "cadence": "quarterly auction",
       "unit": "USD / short ton allowance",
-      "ttl": 21600,
-      "value": 37.65,
-      "observedAt": "2026-09-09",
-      "kind": "Auction 73",
-      "volume": 28537847,
+      "value": 38.52,
+      "observedAt": "2026-12-02",
+      "kind": "Auction 74",
+      "volume": 26132163,
       "series": [
-        {
-          "date": "2025-06-04",
-          "value": 19.63
-        },
         {
           "date": "2025-09-03",
           "value": 22.25
@@ -184,24 +179,29 @@
         {
           "date": "2026-09-09",
           "value": 37.65
+        },
+        {
+          "date": "2026-12-02",
+          "value": 38.52
         }
       ],
-      "fetchedAt": "2026-09-25T20:29:01.717Z",
-      "tier": "reference"
+      "tier": "reference",
+      "fetchedAt": "2026-12-28T18:52:53.861Z",
+      "ttl": 21600
     },
     "eu": {
       "id": "eu",
-      "url": "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/price-cbam-certificates_en",
       "source": "European Commission",
+      "url": "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/price-cbam-certificates_en",
       "cadence": "quarterly reference",
       "unit": "EUR / tCO₂e",
-      "ttl": 21600,
-      "value": 75.28,
-      "observedAt": "2026-07-06",
-      "period": "Q2 2026",
+      "value": 82.32,
+      "observedAt": "2026-10-05",
+      "period": "Q3 2026",
       "kind": "CBAM reference; not an EUA spot quote",
-      "fetchedAt": "2026-09-25T20:29:01.718Z",
-      "tier": "reference"
+      "tier": "reference",
+      "fetchedAt": "2026-12-28T18:52:53.861Z",
+      "ttl": 21600
     }
   }
 }

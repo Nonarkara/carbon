@@ -19,11 +19,11 @@ Two cautions before reading anything into this table. Brunei Darussalam is **abs
 <div data-figure="industry-issuance"></div>
 
 ## Why forestry dominates — and why that is a problem
-Forestry credits are attractive to buyers because removing carbon from the atmosphere is a durable physical act, not a bookkeeping one. But the region's forestry supply has a specific structural weakness that the ACMF report flags explicitly:
+Forestry credits are attractive to buyers because they pay for carbon kept or stored in trees, something a buyer can see. Trees can also burn or be cut, so that storage can be reversed, and the region's forestry supply has a specific structural weakness that the ACMF report flags explicitly:
 
-> Nature-based-solution projects were **5.3% of projects but generated 73% of issuances**, and the ASEAN Capital Markets Forum identifies NBS as carrying **relatively high reversal and permanence risk**.
+> As of 2023, nature-based-solution projects were **5.3% of projects but generated 73% of issuances**, and the ASEAN Capital Markets Forum identifies NBS as carrying **relatively high reversal and permanence risk**.
 
-A concentrated portfolio of forest projects sharing a reversal risk is fragile in a way that a diversified portfolio is not. When El Niño dries a region, or when a government changes its forestry rules, the same projects are affected at once. This is the same fragility that explains Thailand's own numbers: of 257 registered T-VER forestry projects expecting 2.19 Mt CO₂e a year, only **31 (12.1%)** have ever received credits.
+A concentrated portfolio of forest projects sharing a reversal risk is fragile in a way that a diversified portfolio is not. When El Niño dries a region, or when a government changes its forestry rules, the same projects are affected at once. Thailand's low issuance has a different main cause, which is timing: of 257 registered T-VER forestry projects expecting 2.19 Mt CO₂e a year, only **31 (12.1%)** have ever received credits, and 200 of the 257 were registered only in 2024–2026.
 
 ## The retirement gap
 Issuance tells you how many credits were created. It does not tell you whether anyone used them, and it definitely does not tell you whether the emissions were actually reduced.
@@ -37,7 +37,7 @@ Read that carefully, because it is easy to misuse. It does not mean ASEAN credit
 ## How credits change what industries do
 Carbon pricing does not primarily work by making emitters pay. It works by changing what is cheaper to build.
 
-**Where a carbon price is credible and rising, capital moves first.** Malaysia launched a National Carbon Market Policy in April 2026 with a carbon tax ahead of an emissions trading scheme, and the Climate Change Bill was expected in Parliament in 2026. Vietnam is piloting an ETS with mandatory compliance targeted for 2028. Thailand's draft Act points at an ETS and carbon tax around 2029–2030, with voluntary credits able to offset up to 15% of surrender obligations.
+**Where a carbon price is credible and rising, capital moves first.** Malaysia launched a National Carbon Market Policy in April 2026 with a carbon tax ahead of an emissions trading scheme, and the Climate Change Bill was expected in Parliament in 2026. Vietnam is piloting an ETS through 2028, with full operation from 2029. Thailand's draft Act points at an ETS and carbon tax around 2029–2030, with voluntary credits able to offset up to 15% of surrender obligations.
 
 A factory facing a known future carbon price has two rational options: retrofit now, or pay later. That decision is made years before any obligation arrives, which is why a *credible future price* can change today's investment.
 
@@ -75,11 +75,11 @@ None of this is investment advice, and none of it is a quality ranking of any co
 <div data-figure="industry-issuance"></div>
 
 ## ทำไมป่าไม้ถึงเป็นใหญ่ — และทำไมนั่นจึงเป็นปัญหา
-เครดิตป่าไม้ดึงดูดผู้ซื้อ เพราะการดูดคาร์บอนออกจากบรรยากาศเป็นการกระทำที่คงอยู่จริงทางกายภาพ ไม่ใช่การจดบัญชี แต่อุปทานเครดิตป่าไม้ของภูมิภาคนี้มีจุดอ่อนเชิงโครงสร้างที่รายงานของ ACMF ระบุไว้ตรง ๆ ว่า
+เครดิตป่าไม้ดึงดูดผู้ซื้อ เพราะจ่ายให้กับคาร์บอนที่รักษาไว้หรือสะสมในต้นไม้ ซึ่งผู้ซื้อมองเห็นได้ แต่ต้นไม้ก็ถูกไฟไหม้หรือถูกตัดได้ การกักเก็บจึงย้อนกลับได้ และอุปทานเครดิตป่าไม้ของภูมิภาคนี้มีจุดอ่อนเชิงโครงสร้างที่รายงานของ ACMF ระบุไว้ตรง ๆ ว่า
 
-> โครงการลักษณะธรรมชาติ (NBS) มีเพียง **5.3% ของโครงการ แต่สร้างเครดิตถึง 73%** และกองทุนตลาดทุนอาเซียนระบุว่า NBS มี **ความเสี่ยงด้านการกลับคืนและความถาวรที่ค่อนข้างสูง** ในอาเซียน
+> ข้อมูลถึงปี 2023 โครงการลักษณะธรรมชาติ (NBS) มีเพียง **5.3% ของโครงการ แต่สร้างเครดิตถึง 73%** และเวทีหารือตลาดทุนอาเซียน (ACMF)ระบุว่า NBS มี **ความเสี่ยงด้านการกลับคืนและความถาวรที่ค่อนข้างสูง** ในอาเซียน
 
-พอร์ตโฟลิโอที่กระจุกอยู่ในโครงการป่าซึ่งแบ่งปันความเสี่ยงการกลับคืนเดียวกันนั้นเปราะบางแบบที่พอร์ตโฟลิโอที่กระจายไม่เป็น เมื่อเอลนีโนทำให้ภูมิภาคแห้งแล้ง หรือเมื่อรัฐบาลเปลี่ยนกฎด้านป่าไม้ โครงการเดียวกันจะได้รับผลกระทบพร้อมกัน นี่คือความเปราะบางแบบเดียวกับที่อธิบายตัวเลขของไทยเอง จากโครงการ T-VER ภาคป่าไม้ 257 โครงการที่ขึ้นทะเบียนและคาดว่าจะลด 2.19 ล้านตัน CO₂e ต่อปี มีเพียง **31 โครงการ (12.1%)** ที่เคยได้รับเครดิต
+พอร์ตโฟลิโอที่กระจุกอยู่ในโครงการป่าซึ่งแบ่งปันความเสี่ยงการกลับคืนเดียวกันนั้นเปราะบางแบบที่พอร์ตโฟลิโอที่กระจายไม่เป็น เมื่อเอลนีโญทำให้ภูมิภาคแห้งแล้ง หรือเมื่อรัฐบาลเปลี่ยนกฎด้านป่าไม้ โครงการเดียวกันจะได้รับผลกระทบพร้อมกัน ส่วนการออกเครดิตที่ยังน้อยของไทยมีสาเหตุหลักอีกอย่างคือเวลา จากโครงการ T-VER ภาคป่าไม้ 257 โครงการที่ขึ้นทะเบียนและคาดว่าจะลด 2.19 ล้านตัน CO₂e ต่อปี มีเพียง **31 โครงการ (12.1%)** ที่เคยได้รับเครดิต และ 200 จาก 257 โครงการเพิ่งขึ้นทะเบียนในปี 2567–2569
 
 ## ช่องว่างของการยกเลิกเครดิต
 การออกเครดิตบอกว่าสร้างเครดิตไปกี่เครดิต แต่ไม่ได้บอกว่ามีใครนำไปใช้จริงหรือไม่ และแน่นอนว่าไม่ได้บอกว่าการปล่อยถูกลดจริงหรือไม่
@@ -93,7 +93,7 @@ None of this is investment advice, and none of it is a quality ranking of any co
 ## เครดิตเปลี่ยนวิธีที่อุตสาหกรรมทำงานอย่างไร
 การกำหนดราคาคาร์บอนไม่ได้ทำงานหลักเพราะทำให้ผู้ปล่อยต้องจ่าย แต่ทำงานเพราะเปลี่ยนว่าอะไรถูกกว่าเมื่อสร้าง
 
-**เมื่อราคาคาร์บอนน่าเชื่อถือและกำลังขึ้น เงินทุนจะเคลื่อนก่อน** มาเลเซียเปิดตัวนโยบายตลาดคาร์บอนแห่งชาติเมื่อเมษายน 2569 โดยมีภาษีคาร์บอนก่อนระบบซื้อขายสิทธิ์ปล่อย และร่าง พ.ร.บ. การเปลี่ยนแปลงสภาพภูมิอากาศคาดว่าจะเข้าสภาในปี 2569 เวียดนามกำลังทดลอง ETS โดยมีการบังคับปี 2569 ร่าง พ.ร.บ. ของไทยชี้ไปที่ ETS และภาษีคาร์บอนราว 2569-2573 โดยเครดิตภาคสมัครใจหักลดภาระส่งมอบได้ไม่เกิน 15%
+**เมื่อราคาคาร์บอนน่าเชื่อถือและกำลังขึ้น เงินทุนจะเคลื่อนก่อน** มาเลเซียเปิดตัวนโยบายตลาดคาร์บอนแห่งชาติเมื่อเมษายน 2569 โดยมีภาษีคาร์บอนก่อนระบบซื้อขายสิทธิ์ปล่อย และร่าง พ.ร.บ. การเปลี่ยนแปลงสภาพภูมิอากาศคาดว่าจะเข้าสภาในปี 2569 เวียดนามกำลังทดลอง ETS ถึงสิ้นปี 2571 และจะเดินระบบเต็มรูปแบบตั้งแต่ปี 2572 ร่าง พ.ร.บ. ของไทยชี้ไปที่ ETS และภาษีคาร์บอนราวปี 2572–2573 โดยเครดิตภาคสมัครใจหักลดภาระส่งมอบได้ไม่เกิน 15%
 
 โรงงานที่ต้องเผชิญราคาคาร์บอนในอนาคตที่ทราบแล้วมีทางเลือกที่มีเหตุผลสองทาง คือปรับปรุงเสียตอนนี้ หรือจ่ายทีหลัง การตัดสินใจนั้นเกิดขึ้นหลายปีก่อนที่ภาระผูกพันจะมาถึง ดังนั้น *ราคาในอนาคตที่น่าเชื่อถือ* จึงเปลี่ยนการลงทุนในวันนี้
 

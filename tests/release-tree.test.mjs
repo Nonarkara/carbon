@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp, mkdir, writeFile, readFile, rm} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join, dirname} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createPristineTree, assertBuiltTreeMatchesCommit} from '../scripts/lib/release-tree.mjs';
 
@@ -40,6 +40,7 @@ test('a pristine release tree holds the commit even when the working tree change
 
     const tree = await createPristineTree({cwd: root});
     try {
+      assert.equal(dirname(dirname(tree.dir)), dirname(root), 'the release tree must sit beside the repository, on its drive');
       const published = await readFile(join(tree.dir, 'committed.txt'), 'utf8');
       assert.equal(published, 'the committed truth\n', 'the release tree must hold the committed bytes');
       assert.equal(existsSync(join(tree.dir, 'untracked.txt')), false, 'uncommitted work must not reach the release');

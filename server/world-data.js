@@ -26,7 +26,7 @@ export function parseFeed(id,body){
   return {value:finite(Number(r[5].replace(/[$,]/g,'')),0,1000),observedAt:r[1],kind:r[0],volume:finite(Number(r[4].replaceAll(',',''))),series:rows.slice(0,6).reverse().map(a=>({date:a[1],value:Number(a[5].replace(/[$,]/g,''))}))};
  }
  if(id==='eu'){
-  const rows=[...body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(m=>cells(m[1])).filter(c=>/^Q[1-4] \d{4}$/.test(c[0])&&/^\d+,\d+$/.test(c[2]||''));
+  const rows=[...body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(m=>cells(m[1])).filter(c=>/^Q[1-4] \d{4}$/.test(c[0])&&/^\d+[.,]\d+$/.test(c[2]||''));
   if(!rows.length)throw Error('EU schema changed');rows.sort((a,b)=>a[0].slice(3).localeCompare(b[0].slice(3))||a[0].localeCompare(b[0]));const r=rows.at(-1);
   const date=new Date(r[1]+' UTC');if(!Number.isFinite(date.getTime()))throw Error('EU date');
   return {value:finite(Number(r[2].replace(',','.')),0,1000),observedAt:date.toISOString().slice(0,10),period:r[0],kind:'CBAM reference; not an EUA spot quote'};
@@ -39,16 +39,19 @@ export async function collectWorld({fetcher=fetch,cache=null,origin='https://car
   try{prior=await cache?.match(key).then(r=>r?.json());}catch{}
   const meta={id,source:cfg.source,url:cfg.url,cadence:cfg.cadence,unit:cfg.unit};
   if(prior&&now-Date.parse(prior.fetchedAt)<cfg.ttl*1000)return {...prior,tier:'cache'};
+  // An outage and a page we can no longer read are different faults: only the second needs new code.
+  let error='upstream unavailable';
   try{
    const r=await fetcher(cfg.url,{headers:{Accept:id==='intensity'?'application/json':'text/plain,text/html','User-Agent':'ForestCarbonThailand/0.2 (+https://carbon.nonarkara.org)'},signal:AbortSignal.timeout(8000)});
    if(!r.ok)throw Error('Upstream HTTP '+r.status);
    const body=await r.text();if(body.length>2000000)throw Error('Upstream too large');
+   error='upstream format changed';
    const value={...meta,...parseFeed(id,body),tier:'fetched',fetchedAt:new Date(now).toISOString()};
    if(!Number.isFinite(Date.parse(value.observedAt))||(/^\d{4}-\d{2}-\d{2}$/.test(value.observedAt)&&new Date(value.observedAt).toISOString().slice(0,10)!==value.observedAt)||Date.parse(value.observedAt)>now+86400000)throw Error('Future observation');
    if(cache)waitUntil(cache.put(key,Response.json(value,{headers:{'Cache-Control':'public, max-age=2592000'}})));
    return value;
   }catch{
-   const old=prior||snapshot[id];return old?{...old,...meta,tier:'fallback',error:'upstream unavailable'}:{...meta,value:null,observedAt:null,fetchedAt:null,tier:'unavailable'};
+   const old=prior||snapshot[id];return old?{...old,...meta,tier:'fallback',error}:{...meta,value:null,observedAt:null,fetchedAt:null,tier:'unavailable',error};
   }
  }));
  return {schemaVersion:1,checkedAt:new Date(now).toISOString(),feeds};
