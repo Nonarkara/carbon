@@ -197,5 +197,5 @@ body.dashboard{font-size:1rem}
    and a message stays above the fixed navigation until its own place is reached. */
 @media(max-width:700px){
  .result-value{font-size:var(--text-answer)}
- #message{position:sticky;bottom:calc(57px + env(safe-area-inset-bottom));z-index:10}
+ #message{position:sticky;bottom:calc(var(--nav-h,57px) + 1px);z-index:10}
 }

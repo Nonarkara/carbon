@@ -20,6 +20,7 @@ for(const lang of ['th','en'])for(const width of [375,1440]){
  assert.ok(await page.locator('[data-section]').count()>=4);
  await page.locator('.design-illustration a[download]').scrollIntoViewIfNeeded();
  const diagramDownload=page.waitForEvent('download');await page.locator('.design-illustration a[download]').click();assert.equal((await diagramDownload).suggestedFilename(),`sme-worked-${lang}.svg`);
+ if(!await page.locator('#readingPaths').isVisible())await page.locator('#indexJump').click();
  await page.locator('#readingPaths a[href="#climate-impacts"]').click();await page.locator('.artifact-gallery').waitFor();
  const images=page.locator('.artifact-gallery img');assert.equal(await images.count(),3);
  for(const img of await images.all()){await img.scrollIntoViewIfNeeded();await img.evaluate(e=>e.decode());assert.ok(await img.evaluate(e=>e.naturalWidth>0));assert.ok((await img.getAttribute('alt')).length>20);}

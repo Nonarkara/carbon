@@ -61,9 +61,22 @@ the strip scrolls away with the form, so the card keeps 30px there.
 The About page's blue portrait band, the partner marks, the forest and signed-net palettes, and the
 country names and source names as their publishers print them.
 
-## State when this note was written
+## Second look, 30 December
 
-STAGED, not released. Passed: 194 unit tests (before the last phone edits), the slop scan and the
-rank suite. Still to run: a fresh build, the full browser, spatial and deep suites, and an independent
-review of the changed pages. Marked and Wrangler were updated; Playwright is held at 1.66.0 because
-1.66.1 needs a new browser download.
+The full suites on the first commit failed five gates, all from this pass: the new regional answer
+line pushed the map under its 60% floor on a short phone and spilled at 200% text; the folded Bible
+index hid a link a suite clicks; a Thai title had a 1.4 line height. The reviewer who had returned
+REVISE with 13 findings then re-read the build: REVISE, small.
+
+Fixed: a short phone shows the regional answer on one row, without the source line (the legend names
+the period, Evidence names the source); it wraps at large text. Searching the Bible on a phone opens
+results only, so the box stays under the finger. A refused calculator value is marked and focused like
+an empty one. A message sits above the real height of the wrapped navigation. The failed regional page
+speaks one language. The bible suite now opens the index through Contents, as a phone reader does.
+
+Left for later: while Forest Watch is open the national figure is still louder than the alert area; the
+Thai word "มาบวก" can split across two lines.
+
+Not verified: real phones and keyboards, Safari, Firefox, screen readers, browser zoom, print and a
+fluent Thai reading. Marked and Wrangler were updated; Playwright is held at 1.66.0 because 1.66.1
+needs a new browser download.

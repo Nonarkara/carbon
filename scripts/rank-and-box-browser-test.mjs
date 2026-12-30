@@ -28,6 +28,7 @@ for(const lang of ['th','en']){
  for(const [w,h] of [[360,740],[390,844],[768,1024],[1024,768],[1440,900]]){
   cases.push({path:`/?lang=${lang}`,w,h,ready:home.ready,text:'M',...(w<=700?{large:true,wins:'.result-value'}:{ranks:1,answer:'periodValue'}),task:'calculated'});
   cases.push({path:`/?lang=${lang}`,w,h,ready:home.ready,text:'M',large:true,task:'gaps'});
+  if(!(w===360))cases.push({path:`/?lang=${lang}`,w,h,ready:home.ready,text:'M',large:true,task:'refused'});
   if(w<=1100)cases.push({path:`/?lang=${lang}`,w,h,ready:home.ready,text:'M',large:true,task:'world',wins:'.world-item[data-feed=noaa] .world-value'});
  }
  // Doubled text moves the home figures into a panel, so only the spill is judged there.
@@ -61,7 +62,7 @@ const measure=({boxes,answer,large,wins,task})=>{
  const onScreen=e=>{const b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+Math.min(b.height/2,20);return b.width>0&&b.top>=0&&b.top<innerHeight&&e.contains(document.elementFromPoint(x,y));};
  // Calculate must show its answer, or say which fields are empty and go to the first.
  if(task==='calculated'&&!onScreen(document.querySelector('.result-value')))problems.push('the calculated result is off the screen or covered');
- if(task==='gaps'){
+ if(task==='gaps'||task==='refused'){
   const bad=[...document.querySelectorAll('#calculationForm [aria-invalid=true]')],note=document.querySelector('#message');
   if(!bad.length)problems.push('no empty field is marked');
   else{if(document.activeElement!==bad[0])problems.push('focus did not go to the first empty field');if(!onScreen(bad[0]))problems.push('the first empty field is off the screen or covered');}
@@ -103,9 +104,10 @@ await Promise.all(Array.from({length:6},async()=>{while(queue.length){
   if(c.view)await page.selectOption('#seaView',c.view);
   if(c.task==='world')await page.evaluate(()=>document.querySelector('#worldMobile').click());
   if(c.task==='world')await page.locator(c.wins).filter({hasText:/\d/}).waitFor();
-  if(c.task==='calculated')await page.evaluate(()=>{document.querySelector('[data-tab=project]').click();document.querySelector('#example').click();});
-  if(c.task==='calculated')await page.locator('#boundaryInfo').waitFor({state:'visible'});
+  if(c.task==='calculated'||c.task==='refused')await page.evaluate(()=>{document.querySelector('[data-tab=project]').click();document.querySelector('#example').click();});
+  if(c.task==='calculated'||c.task==='refused')await page.locator('#boundaryInfo').waitFor({state:'visible'});
   if(c.task==='calculated'||c.task==='gaps')await page.evaluate(()=>document.querySelector('[data-tab=calculate]').click()),await page.locator('#calculationForm [type=submit]').click();
+  if(c.task==='refused'){await page.locator('#previous').fill('-5');await page.locator('#calculationForm [type=submit]').click();}
   if(c.large&&!c.task)await page.addStyleTag({content:'html{font-size:200%!important}'});
   if(inject)await page.addStyleTag({content:inject});
   await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(250);
