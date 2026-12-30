@@ -153,7 +153,7 @@ try{
       assert.equal(await fallback.evaluate(input=>input.selectionEnd-input.selectionStart),page.url().length);
     }
     await page.locator('#showProvincePairMap').click();
-    assert.equal(await page.locator('#map path[stroke="#ffcc00"]').count(),2,'both provinces are outlined');
+    assert.equal(await page.locator('#map path[stroke="#b4470f"]').count(),2,'both provinces are outlined');
     const map=await page.locator('#map').boundingBox();
     assert.ok(map.width*map.height>=width*height*.6,`${width}px comparison map keeps the 60% floor`);
     if(width>1100){

@@ -9,7 +9,7 @@ for(const lang of ['th','en'])for(const width of [1440,1024,390])for(const [name
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflow '+name+lang+width);
  assert.match(await p.locator('body').evaluate(e=>getComputedStyle(e).fontFamily),/^Jost, Prompt/,'shared two-family typography');
  assert.ok(await p.evaluate(()=>document.fonts.check('16px Jost')&&document.fonts.check('16px Prompt','ป่าไม้')),'self-hosted fonts failed');
- if(name==='home'){const bg=await p.locator('.world-rail').evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(bg,'rgb(240, 240, 238)','support feed should not compete with map');}
+ if(name==='home'){const bg=await p.locator('.world-rail').evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(bg,'rgb(233, 238, 228)','support feed should not compete with map');}
  if(name==='bible'){
   assert.equal(await p.locator('.design-illustration').evaluate(e=>getComputedStyle(e).borderTopWidth),'0px');assert.equal(await p.locator('.chapter-outline').evaluate(e=>e.open),false);
   if(width===390){const top=await p.locator('.prose p').first().evaluate(e=>e.getBoundingClientRect().top);assert.ok(top<850,`phone explanation too far down ${lang}: ${top}`);measurements.push({name,lang,width,firstExplanation:top});}

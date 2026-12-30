@@ -1,7 +1,7 @@
 /* Paper only, loaded last with media="print": nothing here can change a screen. It overrides viewport-height
    shells that live behind long selectors, which is what the !important is for. No paper size is named, so a
    reader can choose A4, A5 or Letter. */
-@page{margin:16mm 14mm 18mm;@top-left{content:"Carbona · carbon.nonarkara.org";font:8pt Jost,sans-serif;color:#555}@bottom-right{content:counter(page) " / " counter(pages);font:8pt Jost,sans-serif;color:#555}}
+@page{margin:16mm 14mm 18mm;@top-left{content:"Carbona · carbon.nonarkara.org";font:8pt Jost,sans-serif;color:#47594e}@bottom-right{content:counter(page) " / " counter(pages);font:8pt Jost,sans-serif;color:#47594e}}
 html,body,body.dashboard,main{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important;background:white!important;color:black}
 nav,.skip,.skip-link,.top-right,.quick-tools,.advanced-tools,.bottom-nav,.leaflet-control-container,.map-chrome-toggle,.measure-ctrl,.draw-prompt,.workspace-bar .search,.manual-open,.scope-tools,.stage button:not(.province-row,[data-watch-province]),.layer-panel,.loss-actions,.diagram-scroll-hint{display:none!important}
 h1,h2,h3,h4,dt,summary,figcaption,caption{break-after:avoid}

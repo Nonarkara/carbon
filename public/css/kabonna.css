@@ -1,23 +1,24 @@
-/* Kabonna Bauhaus / brutalist working surface. Flat primary colour fields,
-   black rules, white ground. Current direction: docs/DESIGN.md.
+/* Forest atlas (owner's choice, 30 December 2026): leaf-grey ground, deep forest ink,
+   one filled forest card for the answer, soft corners, a pale map. See STYLE.md.
    This is the authoritative presentation layer; calculation/map colours stay data-bound. */
 :root {
-  --structure:#161616; --signal:#ffdf00; --editorial:#1643c5; --focus:#bd251b;
-  --paper:#ffffff; --well:#f0f0ee; --well-2:#ffffff;
-  --ink:#161616; --ink-mid:#383838; --ink-low:#595959;
-  --rule:#ccccca; --rule-strong:#161616;
-  --brand:#ffdf00; --accent:#1643c5; --accent-ink:#fff;
-  --accent-dim:#fff3a6; --wash-info:#edf1ff;
+  --structure:#10281b; --signal:#c8e66a; --editorial:#1c5b38; --focus:#bd251b;
+  --forest:#1c5b38; --radius:14px; --radius-control:8px;
+  --paper:#f8faf5; --well:#e9eee4; --well-2:#ffffff;
+  --ink:#10281b; --ink-mid:#2c4236; --ink-low:#4b5f52;
+  --rule:#c3d0c0; --rule-strong:#10281b;
+  --brand:#c8e66a; --accent:#1c5b38; --accent-ink:#fff;
+  --accent-dim:#e6f3bd; --wash-info:#e4eedb;
   --display:var(--font);
 }
 /* No simulated depth, including inherited and Leaflet control styles. */
 body.dashboard *,body.guide * {box-shadow:none!important;text-shadow:none!important}
-body.dashboard button,body.dashboard .btn,body.guide a {border-radius:0}
+body.guide a {border-radius:var(--radius-control)}
 body.dashboard button:active,body.dashboard .btn:active {transform:none}
 /* Two bands: identity/navigation, then tasks. Every field has a job. */
 .dashboard .top {
   background:var(--paper); color:var(--ink); padding:10px 16px 0;
-  gap:10px 16px; border-bottom:0;
+  gap:10px 16px; border-bottom:3px solid var(--forest);
   grid-template-columns:minmax(210px,1fr) minmax(200px,330px) auto;
 }
 .dashboard .brand h1 {color:var(--ink);font-size:27px;letter-spacing:-.5px}
@@ -33,7 +34,7 @@ body.dashboard button:active,body.dashboard .btn:active {transform:none}
 .dashboard .search select {height:40px;background:var(--paper);border-color:var(--ink);color:var(--structure);font-size:13px}
 .dashboard .quick-tools {margin:0 -16px;padding:9px 205px 9px 16px;background:var(--paper);gap:8px;border-block:2px solid var(--ink)}
 .dashboard .quick-tools .btn {min-height:42px;padding:8px 13px;font-size:12px;font-weight:600;border:1px solid var(--rule-strong);color:var(--ink)}
-.dashboard #exploreProvinces {background:var(--focus);color:#fff;border-color:var(--focus)}
+.dashboard #exploreProvinces {background:var(--forest);color:#fff;border-color:var(--forest)}
 .dashboard #pickArea {background:var(--signal);color:var(--ink);border-color:var(--structure)}
 .dashboard #showVegetation,.dashboard #showAerosol,.dashboard #moreLayers {background:transparent;border:1px solid var(--rule-strong)}
 @media (hover:hover) and (pointer:fine) {.dashboard #showVegetation:hover,.dashboard #showAerosol:hover,.dashboard #moreLayers:hover {background:var(--well);border-color:var(--structure)}}
@@ -46,15 +47,17 @@ body.dashboard button:active,body.dashboard .btn:active {transform:none}
 .dashboard .advanced-tools .lenses button {color:var(--ink);min-height:44px;padding:10px}
 .dashboard .advanced-tools .lenses button[aria-pressed=true] {background:var(--signal);color:var(--ink)}
 /* The selected area and three quantities remain distinct, with dates attached. */
-.dashboard .kpis {background:#fff;border-bottom:1px solid var(--rule-strong)}
-.dashboard .kpis dl {padding:8px 16px;border-right:1px solid var(--rule)}
-.dashboard .kpis dl:first-child {background:var(--well)}
+.dashboard .kpis {background:var(--well);gap:8px;padding:8px}
+.dashboard .kpis dl {padding:8px 16px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius);align-content:center}
+/* The filled card follows the answer: when another figure takes the rank, the fill goes with it. */
+.dashboard .kpis dl:has(>dd[data-rank="1"]) {background:var(--forest);border-color:var(--forest)}
+.dashboard .kpis dl:has(>dd[data-rank="1"]) :is(dt,dd,small,.unit) {color:#fff}
 .dashboard .kpis dd {font-size:22px;letter-spacing:-.5px;line-height:1.4}
 .dashboard .kpis dt {font-size:11px;color:var(--ink-mid)}
 .dashboard .kpis small {font-size:10px;color:var(--ink-low);line-height:1.5}
 .dashboard .stage {grid-template-columns:250px minmax(280px,1fr) 366px}
 /* World observations occupy one dark instrument rail, not a stack of cards. */
-.dashboard .world-rail {--ink:#fff;--ink-mid:#fff;--ink-low:#e0e7ff;--rule:#647fdb;--rule-strong:#a3b5ef;--accent:#fff;background:var(--editorial);color:var(--paper);padding:0 16px 16px;border:0}
+.dashboard .world-rail {--ink:#fff;--ink-mid:#fff;--ink-low:#dcebd5;--rule:#6f9a80;--rule-strong:#a9c7b3;--accent:#fff;background:var(--editorial);color:var(--paper);padding:0 16px 16px;border:0}
 .dashboard .world-heading {background:var(--editorial);border-bottom:1px solid var(--rule-strong);padding:12px 0;gap:5px}
 .dashboard .world-heading h2 {color:#fff;font:600 16px/1.5 var(--font)}
 .dashboard .world-heading .btn {background:transparent;color:var(--paper);border-color:var(--rule-strong);min-height:36px;font-size:10px;padding:4px 6px}
@@ -69,7 +72,7 @@ body.dashboard button:active,body.dashboard .btn:active {transform:none}
 .dashboard .world-rail .hint {color:var(--ink-low)}
 /* Results: a quiet white sheet, explicit equations, strong section hierarchy. */
 .dashboard .rail {background:var(--paper);border-left:1px solid var(--rule-strong)}
-.dashboard .tabs {background:var(--structure);color:#fff;border-bottom:1px solid var(--structure);padding:9px 16px;font-size:12px}
+.dashboard .tabs {background:var(--paper);color:var(--ink);border-bottom:3px solid var(--forest);padding:9px 16px;font-size:12px;font-weight:700}
 .dashboard .tab-body {padding:14px 16px}
 .dashboard .selection-name {font-size:var(--text-support)!important;letter-spacing:-.4px}
 .dashboard .calc-block {padding:12px 0;margin-top:8px;border-top:1px solid var(--rule-strong)}
@@ -79,7 +82,7 @@ body.dashboard button:active,body.dashboard .btn:active {transform:none}
 .dashboard .calc-answer small {letter-spacing:0}
 .dashboard .calc-block code {font-size:11px;line-height:1.75;color:var(--ink-mid);background:var(--well);padding:3px 7px;border-left:2px solid var(--rule-strong)}
 .dashboard .calc-block p {font-size:11px;line-height:1.7;color:var(--ink-mid);margin-top:6px}
-.dashboard .calc-alert {background:#fff3a6;color:var(--ink);border-left-color:var(--focus)}
+.dashboard .calc-alert {background:#e6f3bd;color:var(--ink);border-left-color:var(--focus)}
 .dashboard .select-actions .btn {min-height:40px;font-size:11px;padding:7px 10px}
 .dashboard .province-row {padding:12px 8px;border-bottom-color:var(--rule);font-size:13px}
 .dashboard .province-row:nth-child(even) {background:var(--well)}
@@ -182,3 +185,5 @@ body.dashboard button:active,body.dashboard .btn:active {transform:none}
  .dashboard .quick-tools .btn{white-space:normal;padding:5px;min-height:40px}
  .dashboard .quick-tools #moreLayers{display:block;min-height:32px;padding:3px;font-size:11px}
 }
+/* Soft corners on the things that hold something: overlays, result blocks, reading cards. */
+.dashboard :is(.layer-panel,.overlay-legend,.map-caption,.calc-block code,.calc-alert,.world-item svg,.about .research-person) {border-radius:var(--radius)}

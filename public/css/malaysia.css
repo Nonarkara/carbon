@@ -20,7 +20,7 @@
 :root {
   color-scheme: light;
   /* Jalur Gemilang, from the official construction sheet: biru #000066,
-     merah #CC0000, kuning #FFCC00, putih #FFFFFF. The flag maps onto the
+     merah #CC0000, kuning #c8e66a, putih #FFFFFF. The flag maps onto the
      chrome — the blue field is the ink, the white stripe is the paper,
      the crescent yellow is the highlighter, the red is danger. The washes
      are kampung pastels: painted timber houses and shophouse facades.
@@ -28,7 +28,7 @@
   --paper: #f6f4ec; --well: #edeadf; --well-2: #fbfaf6; --rule: #dcd9cc; --rule-strong: #b9b5a5;
   --ink: #1b2140; --ink-mid: #4c5170; --ink-low: #71768e;
   --accent: #7a6200; --accent-ink: #fbfaf6; --accent-dim: rgba(255, 204, 0, .3);
-  --brand: #ffcc00;
+  --brand: #c8e66a;
   --ok: #1d7a4e; --alert: #947100; --warn: #a84e0f; --bad: #c00000; --bad-ink: #a3262c;
   --wash-ok: #dcebd8; --wash-alert: #f6e9bd; --wash-warn: #f9e2c8; --wash-bad: #f7dbdb; --wash-info: #dce4f0;
   /* Plus Jakarta Sans is the primary face; Noto Sans SC backstops 中文.
@@ -138,7 +138,7 @@ kbd { font: 10px var(--num); color: var(--ink-low); border: 1px solid var(--rule
 /* stage */
 .stage { display: grid; grid-template-columns: 1fr var(--rail); min-height: 0; }
 .map-wrap { position: relative; min-height: 460px; }
-#map { position: absolute; inset: 0; background: #070a12; }
+#map { position: absolute; inset: 0; background: #d3ddcb; }
 body[data-basemap="none"] #map { background: var(--well); }
 .rail { border-left: 1px solid var(--rule); background: var(--well); display: flex; flex-direction: column; min-height: 0; max-height: calc(100dvh - 190px); }
 .tabs { display: flex; border-bottom: 1px solid var(--rule); overflow-x: auto; flex: none; scrollbar-width: none; }
@@ -244,7 +244,7 @@ body[data-basemap="none"] #map { background: var(--well); }
 .caption b { color: var(--ink); display: block; font: 700 12px var(--font); letter-spacing: .02em; margin-bottom: 2px; }
 
 /* leaflet skin */
-.leaflet-container { font: 13px var(--font); background: #070a12; }
+.leaflet-container { font: 13px var(--font); background: #d3ddcb; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--well-2); color: var(--ink); border: 1px solid var(--rule-strong); box-shadow: none; }
 .leaflet-popup-content { margin: 12px 14px; min-width: 220px; } .leaflet-popup-content h4 { margin: 0 0 6px; font-size: 14px; }
 .leaflet-container a.leaflet-popup-close-button { color: var(--ink-low); }

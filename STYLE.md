@@ -1,6 +1,6 @@
 # Carbona · product style contract
 
-Updated 25 November 2026. This records the accepted product; it does not authorize a new theme. Owner laws: [MSH](docs/MSH.md), plus the current `_reference/MSH.md`, `GLANCE-PATH-FOR-AI.md` and `KINETIC-GRIDS-FOR-AI.md`.
+Updated 30 December 2026: the owner chose **Forest atlas** to replace the white Bauhaus surface. This records the accepted product; it does not authorize another theme. Owner laws: [MSH](docs/MSH.md), plus the current `_reference/MSH.md`, `GLANCE-PATH-FOR-AI.md` and `KINETIC-GRIDS-FOR-AI.md`.
 
 ## Grid and attention
 
@@ -10,13 +10,13 @@ Readers use an editorial column and a contents rail that folds on phones. Compar
 
 ## Colour and typography
 
-Current product tokens are in `kabonna.css`, `type.css` and `flat-controls.css`; inherited Malaysia declarations are overridden deliberately. Use **Jost** for Latin and **Prompt** for Thai, self-hosted OFL weights 400/600/700. Never reintroduce the inherited font stack as the final computed face. Tabular numerals for quantities and equations. Typical roles: 12px source metadata, 14px task body, 20–24px principal quantities, 30px for the one answer on a map screen (marked `data-rank="1"`; nothing else there exceeds 20px), 28–38px reader headings. Reader prose remains 15–16px with Thai-aware leading; controls inherit and adapt at 200% text.
+Current product tokens are in `kabonna.css`, `type.css` and `flat-controls.css`; inherited Malaysia declarations are overridden deliberately. Use **Jost** for Latin and **Prompt** for Thai, self-hosted OFL weights 400/600/700. Never reintroduce the inherited font stack as the final computed face. Tabular numerals for quantities and equations. Typical roles: 12px source metadata, 14px task body, 20–24px principal quantities, one answer on a map screen (marked `data-rank="1"`: 48px on a desktop card, 40px on tablet and short desktop, 45px on a phone; the regional figure 40px on desktop, 32px below 1280px, 30px in the phone answer line; nothing else there exceeds 20px), 28–38px reader headings. Reader prose remains 15–16px with Thai-aware leading; controls inherit and adapt at 200% text.
 
-Paper white, ink near-black; yellow signals the principal action/selected state, blue is an evidence link, red denotes a warning. Forest choropleths and diverging signed-net palettes encode data, not decoration. Yellow is not small text on white. Missing data remains visually and textually distinct from zero. Never recolour source logos or invert transparent white cutouts.
+**Forest atlas:** leaf-grey ground `#e9eee4`, paper `#f8faf5`, deep forest ink `#10281b`, forest `#1c5b38` for the answer card, links and rules, leaf `#c8e66a` for the selected or principal action, red for a warning, rust `#b4470f` for a selected or drawn boundary on the map. The basemap is pale sage in both workspaces so forest data is the darkest thing on it. Forest choropleths and diverging signed-net palettes encode data, not decoration. Leaf is never small text. Missing data remains visually and textually distinct from zero. Never recolour source logos, the mascots or the mark, or invert transparent white cutouts.
 
 ## Geometry and interaction
 
-Square flat controls, hairline grouping, no button shadows, gradients, blur or decorative icon tiles. Boxes fit information. Dense pointer groups use the existing 28px target; coarse-pointer controls use 36px. Isolated controls follow their current larger target rule. Keyboard order matches visual order; visible focus and complete native select names remain available. Motion only responds to a user action and respects reduced motion.
+One radius system (14px for cards and overlays, 8px for controls), flat surfaces, hairline grouping, no button shadows, gradients, blur or decorative icon tiles. Boxes fit information. Dense pointer groups use the existing 28px target; coarse-pointer controls use 36px. Isolated controls follow their current larger target rule. Keyboard order matches visual order; visible focus and complete native select names remain available. Motion only responds to a user action and respects reduced motion.
 
 ## Ownership in the existing cascade
 

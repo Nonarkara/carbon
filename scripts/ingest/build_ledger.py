@@ -434,7 +434,7 @@ def main():
 
     # ---- overlays ----
     log('overlays')
-    bounds = overlay(density, 'stock', [(1, 'e5efd8'), (50, 'bcd9a3'), (100, '8fbf6f'), (200, '5f9e48'), (350, '356f2e'), (500, '17441c')], True)  # colours must match the legend in landscape.js
+    bounds = overlay(density, 'stock', [(1, 'c3dca6'), (50, '99c478'), (100, '6fa652'), (200, '4a8636'), (350, '2a6124'), (500, '103a15')], True)  # colours must match the legend in landscape.js
     fnf_classes(fnf)
 
     # ---- manifest ----

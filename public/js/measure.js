@@ -56,11 +56,11 @@ function update(){
   for(let i=1;i<pts.length;i++)distM+=haversine(pts[i-1].lat,pts[i-1].lng,pts[i].lat,pts[i].lng);
   let areaM2=pts.length>=3?sphericalArea(pts):0;
   if(pts.length>=2){
-    const opts={color:'#ffcc00',weight:3,opacity:0.9,dashArray:'6 6',interactive:false};
+    const opts={color:'#b4470f',weight:3,opacity:0.9,dashArray:'6 6',interactive:false};
     line=L.polyline(pts,opts).addTo(map);
   }
   if(pts.length>=3){
-    poly=L.polygon(pts,{color:'#ffcc00',weight:2,opacity:0.6,fillColor:'#ffcc00',fillOpacity:0.12,interactive:false}).addTo(map);
+    poly=L.polygon(pts,{color:'#b4470f',weight:2,opacity:0.6,fillColor:'#b4470f',fillOpacity:0.12,interactive:false}).addTo(map);
   }
   if(pts.length)popup.setLatLng(pts[pts.length-1]);
   updateReadout(distM,areaM2);

@@ -80,7 +80,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
       // National forest-inventory check (optional file): shown beside the map figure, never applied to it.
       loadOptional('stockYears');loadOptional('nfi');
       data.provinces.forEach(p=>byCode.set(p.pcode,p));byCode.set('TH',data.national);
-      S.layer=L.geoJSON(geo,{style:()=>({color:'#f6f4ec',weight:.6,opacity:.45,fillOpacity:0}),
+      S.layer=L.geoJSON(geo,{style:()=>({color:'#10281b',weight:.6,opacity:.35,fillOpacity:0}),
         onEachFeature:(f,l)=>l.on('click',()=>{if(!S.drawing&&!map.getContainer().classList.contains('measuring')&&Date.now()>suppressMapClickUntil)select({kind:'province',code:f.properties.pcode});})}).addTo(map);
       // At tablet width a panel opening or closing resizes the map; the frame must follow, or Thailand runs off its edge.
       let framedSize='';new ResizeObserver(([e])=>{const {width:w,height:h}=e.contentRect,key=`${w}:${h}`;if(key===framedSize||!w||!h)return;framedSize=key;
@@ -134,7 +134,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
       }
       const {totals,cells}=selectionResult;
       if(revision!==selectionRevision)return;S.src={...totals,cells,pcode:null};
-      S.shape=(sel.box?L.rectangle([[sel.box.south,sel.box.west],[sel.box.north,sel.box.east]]):L.geoJSON(sel.geojson)).setStyle({color:'#ffcc00',weight:3,fillOpacity:.08,interactive:false}).addTo(map);
+      S.shape=(sel.box?L.rectangle([[sel.box.south,sel.box.west],[sel.box.north,sel.box.east]]):L.geoJSON(sel.geojson)).setStyle({color:'#b4470f',weight:3,fillOpacity:.08,interactive:false}).addTo(map);
       if(fit&&sel.kind==='boundary')map.fitBounds(S.shape.getBounds(),{padding:[30,30]});
     }
     const ms=$('#mapStatus');if(ms)ms.textContent='';
@@ -268,7 +268,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
   const el=map.getContainer();
   // The click a browser sends after the finger lifts belongs to the drawing, not to whatever control reappears under it.
   el.addEventListener('click',e=>{if(Date.now()<suppressMapClickUntil){e.stopPropagation();e.preventDefault();}},true);
-  el.addEventListener('pointerdown',e=>{if(!S.drawing||e.target.closest('.leaflet-control'))return;e.preventDefault();el.setPointerCapture(e.pointerId);box.pointer={x:e.clientX,y:e.clientY};box.second=!!box.start;if(!box.start){box.start=map.mouseEventToLatLng(e);box.rect=L.rectangle([box.start,box.start],{color:'#ffcc00',weight:2,dashArray:'4 4',fillOpacity:.05,interactive:false}).addTo(map);}});
+  el.addEventListener('pointerdown',e=>{if(!S.drawing||e.target.closest('.leaflet-control'))return;e.preventDefault();el.setPointerCapture(e.pointerId);box.pointer={x:e.clientX,y:e.clientY};box.second=!!box.start;if(!box.start){box.start=map.mouseEventToLatLng(e);box.rect=L.rectangle([box.start,box.start],{color:'#c8e66a',weight:2,dashArray:'4 4',fillOpacity:.05,interactive:false}).addTo(map);}});
   el.addEventListener('pointermove',e=>{if(S.drawing&&box.start)box.rect.setBounds([box.start,map.mouseEventToLatLng(e)]);});
   el.addEventListener('pointerup',e=>{
     if(!S.drawing||!box.start||!box.pointer)return;
@@ -529,7 +529,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
       const vTver=(registry.data()?.provinces?.[f.properties.pcode]?.projects)||0;
       const vLoss=loss?lossFigures(S.loss.provinces[f.properties.pcode],S.loss.meta.years).rate:0;
       const fillColor=loss?[...LOSS_CLASSES].reverse().find(([lo])=>vLoss>=lo)[1]:tver?[...TVER_CLASSES].reverse().find(([lo])=>vTver>=lo)[1]:flux&&vflux!==null?[...FLUX_CLASSES].reverse().find(([lo])=>vflux>=lo)[1]:undefined;
-      return {color:sel?'#ffcc00':(flux||tver||loss)?'#1b2140':'#f6f4ec',weight:sel?3:.6,opacity:sel?1:(flux||tver||loss)?.6:.45,
+      return {color:sel?'#b4470f':'#10281b',weight:sel?3:.6,opacity:sel?1:(flux||tver||loss)?.6:.35,
         fillOpacity:fillColor ? .75 : 0,fillColor};
     });
     if(!comparison.hidden)S.layer.eachLayer(layer=>{
@@ -542,7 +542,7 @@ export function initLandscape({map,t,fmt,getLang,getBoundary,download,message,on
     if(S.overlay){map.removeLayer(S.overlay);S.overlay=null;}
     styleProvinces();
     const b=S.manifest.overlayBounds;
-    if(kind==='stock'){S.overlay=L.imageOverlay('data/ledger/overlay-stock.png',b,{opacity:.85,interactive:false}).addTo(map);legend(swatches([['#e5efd8','1'],['#bcd9a3','50'],['#8fbf6f','100'],['#5f9e48','200'],['#356f2e','350'],['#17441c','500+']],t('legendStock')));}
+    if(kind==='stock'){S.overlay=L.imageOverlay('data/ledger/overlay-stock.png',b,{opacity:.85,interactive:false}).addTo(map);legend(swatches([['#c3dca6','1'],['#99c478','50'],['#6fa652','100'],['#4a8636','200'],['#2a6124','350'],['#103a15','500+']],t('legendStock')));}
     else if(kind==='fnf'){S.overlay=L.imageOverlay('data/ledger/overlay-fnf.png',b,{opacity:.8,interactive:false}).addTo(map);legend(swatches([['#00b200','≥90%'],['#83ef62','10–90%']],t('legendFnf')));}
     else if(kind==='flux'){
       legend(swatches([['#1f5f4a','< −1'],['#5e9480','−1…−0.25'],['#d9d6cc','±0.25'],['#d39a6a','0.25…1'],['#9c4a1a','> 1']],t('legendFlux')));

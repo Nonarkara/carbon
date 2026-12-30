@@ -1,10 +1,10 @@
 /* Operational shell: three reading roles, native flow on constrained screens. */
 body.dashboard{font-size:1rem}
-.dashboard{--text-body:1rem;--text-meta:.857rem;--text-display:1.714rem;--text-answer:2.143rem;--text-support:1.429rem}
+.dashboard{--text-body:1rem;--text-meta:.857rem;--text-display:1.714rem;--text-answer:4rem;--text-support:1.429rem}
 .dashboard .top-right{min-width:0;gap:8px}.dashboard .brand{max-height:none;overflow:visible}.dashboard .brand h1{font-size:var(--text-display);white-space:normal}.dashboard .country{font-size:var(--text-meta)}
 .dashboard .reference-menu,.dashboard .map-tools{position:relative;min-width:0;z-index:1300}
-.dashboard summary{cursor:pointer}.dashboard .reference-menu>summary,.dashboard .map-tools>summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--ink);font-size:var(--text-body);background:white}
-.dashboard .reference-menu>div,.dashboard .map-tools>div{position:absolute;top:100%;right:0;width:240px;max-width:calc(100vw - 24px);background:white;border:2px solid var(--ink);padding:6px;display:grid;gap:6px;z-index:1400}
+.dashboard summary{cursor:pointer}.dashboard .reference-menu>summary,.dashboard .map-tools>summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--ink);font-size:var(--text-body);background:var(--paper,#f8faf5)}
+.dashboard .reference-menu>div,.dashboard .map-tools>div{position:absolute;top:100%;right:0;width:240px;max-width:calc(100vw - 24px);background:var(--paper,#f8faf5);border:2px solid var(--ink);padding:6px;display:grid;gap:6px;z-index:1400}
 .dashboard .reference-menu:not([open])>div,.dashboard .map-tools:not([open])>div{display:none}
 .dashboard .reference-menu .toplink,.dashboard .map-tools .btn{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:var(--text-body);width:100%;margin:0}
 .dashboard .langs button{height:auto;min-width:44px;min-height:44px;font-size:var(--text-body)}
@@ -21,7 +21,7 @@ body.dashboard{font-size:1rem}
 .dashboard .tab-body p,.dashboard .field,.dashboard .tabs,.dashboard .calc-block h3,.dashboard .world-item h3,.dashboard .select-actions .btn{font-size:var(--text-body)}
 .dashboard .calc-answer,.dashboard .world-value{font-size:var(--text-support)}
 .dashboard .stage{min-width:0}.dashboard .map-wrap,.dashboard .rail,.dashboard .world-rail{min-width:0}
-.dashboard .foot{display:block;background:white;border-top:2px solid var(--ink);margin-top:24px;padding:12px 0;font-size:var(--text-meta)}
+.dashboard .foot{display:block;background:var(--paper,#f8faf5);border-top:2px solid var(--ink);margin-top:24px;padding:12px 0;font-size:var(--text-meta)}
 .dashboard .foot .brand-strip{background:white;margin-bottom:12px}.dashboard .foot .release-note{display:block;margin-bottom:8px}
 .dashboard .about-inner{min-height:0}.dashboard .about-links{flex-wrap:wrap}
 @media(min-width:1101px){body.dashboard{height:100dvh;min-height:640px;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}.dashboard .stage{grid-template-columns:230px minmax(320px,1fr) 350px}.dashboard .bottom-nav{display:none}.dashboard .rail,.dashboard .map-wrap,.dashboard .world-rail{height:100%;min-height:0}.dashboard .map-wrap{display:block}.dashboard .rail{display:flex}.dashboard[data-about] .about{height:100%;overflow:auto}}
@@ -64,10 +64,10 @@ body.dashboard{font-size:1rem}
  /* The phone header is ONE band. The map's tools were a second row of three buttons under the
     bar, which pushed the map a third of the way down the screen for furniture the reader
     opens once. They drop from the bar as a panel instead, opened by one control. */
- .dashboard .quick-tools{position:absolute;top:100%;left:0;right:0;z-index:1200;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding:8px 12px;background:#fff;border-bottom:2px solid var(--ink)}
+ .dashboard .quick-tools{position:absolute;top:100%;left:0;right:0;z-index:1200;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding:8px 12px;background:var(--paper,#f8faf5);border-bottom:2px solid var(--ink)}
  .dashboard .quick-tools>.map-tools{grid-column:1/-1}
  .dashboard .top.map-chrome-open .quick-tools{display:grid}
- .dashboard .map-chrome-toggle{display:flex;align-items:center;justify-content:center;min-height:var(--control-block);min-width:44px;padding:2px 8px;border:1px solid var(--ink);background:white;color:var(--ink);font-size:var(--text-meta);font-weight:400;line-height:1.5;white-space:nowrap}
+ .dashboard .map-chrome-toggle{display:flex;align-items:center;justify-content:center;min-height:var(--control-block);min-width:44px;padding:2px 8px;border:1px solid var(--ink);background:var(--paper,#f8faf5);color:var(--ink);font-size:var(--text-meta);font-weight:400;line-height:1.5;white-space:nowrap}
  /* The signal colour in this design system means "pressed". A toggle that is collapsed and
     painted in it would claim a state it is not in, and would outweigh the place selector,
     which is the control the numbers actually belong to. */
@@ -128,17 +128,17 @@ body.dashboard{font-size:1rem}
 @media print{.dashboard .reference-menu,.dashboard .map-tools{display:none}.dashboard .foot{display:block}}
 
 /* The map is the coloured instrument. Supporting feeds use neutral structure. */
-.dashboard .world-rail{--ink:#161616;--ink-mid:#383838;--ink-low:#595959;--rule:#ccc;--rule-strong:#161616;background:#f0f0ee;color:var(--ink)}
-.dashboard .world-heading{background:transparent}.dashboard .world-heading h2,.dashboard .world-item h3,.dashboard .world-value,.dashboard .world-value small{color:var(--ink)}
+.dashboard .world-rail{--ink:#10281b;--ink-mid:#2c4236;--ink-low:#4b5f52;--rule:#c3d0c0;--rule-strong:#10281b;--accent:#1c5b38;background:#e9eee4;color:var(--ink)}
+.dashboard .world-heading{background:#e9eee4}.dashboard .world-heading h2,.dashboard .world-item h3,.dashboard .world-value,.dashboard .world-value small{color:var(--ink)}
 .dashboard .world-heading .btn{color:var(--ink)}.dashboard .world-item a{color:var(--ink)}.dashboard .world-item svg{color:var(--ink)}
 .dashboard #exploreProvinces{background:var(--structure);color:white;border-color:var(--structure)}
 .dashboard .tab-body>.btn,.dashboard .tab-body .actions>.btn{width:auto;flex:0 1 auto}
 /* Tree cover lost each year: ink for loss outside plantations, a pale tone for plantation harvest. No new accent. */
 .loss-figure{margin:8px 0}.loss-chart{display:block;width:100%;height:96px}.loss-chart line{stroke:var(--rule-strong);stroke-width:1;vector-effect:non-scaling-stroke}
-.loss-natural{fill:var(--ink)}.loss-plantation{fill:#cfccc2}
+.loss-natural{fill:var(--ink)}.loss-plantation{fill:#c3d0c0}
 .loss-axis{display:flex;justify-content:space-between;font-size:var(--text-meta);color:var(--ink-mid)}
 .loss-figure figcaption{font-size:var(--text-meta);color:var(--ink-mid);margin-top:4px}
-.loss-key{display:inline-block;width:10px;height:10px;margin:0 4px 0 0;vertical-align:-1px}.loss-key-natural{background:var(--ink)}.loss-key-plantation{background:#cfccc2;margin-left:10px}
+.loss-key{display:inline-block;width:10px;height:10px;margin:0 4px 0 0;vertical-align:-1px}.loss-key-natural{background:var(--ink)}.loss-key-plantation{background:#c3d0c0;margin-left:10px}
 .loss-facts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:8px 0;font-size:var(--text-meta)}.loss-facts dt{color:var(--ink-mid)}.loss-facts dd{margin:0;font-family:var(--num);text-align:right}
 .loss-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 /* The ranking was the first expansion: a full-width select, full-width prose and name and number 740px apart cost 7.9 screens at 1024. */
@@ -177,9 +177,9 @@ body.dashboard{font-size:1rem}
    the other three support it, and the readout beside the map repeats them at the quieter size.
    Every tile keeps one line box, so the larger answer costs the map no height. */
 .dashboard .kpis dd[data-rank]{font-size:var(--text-support);line-height:calc(var(--text-display)*1.4)}
-.dashboard .kpis dd[data-rank="1"]{font-size:var(--text-answer)}
+.dashboard .kpis dd[data-rank="1"]{font-size:var(--text-answer);line-height:1.15;letter-spacing:-.02em;font-weight:700}
 .dashboard .brand h1{font-size:var(--text-support)}
-@media(max-width:360px){.dashboard .kpis dd[data-rank="1"]{font-size:1.857rem}}
+@media(max-width:360px){.dashboard .kpis dd[data-rank="1"]{font-size:2.6rem}}
 /* A value still to be entered is a prompt, not an answer. */
 .dashboard .kpis dd[data-rank][data-status=pending]{font-size:var(--text-body)}
 /* While a province ranking is open the national figure is context for it, not the answer. */
@@ -199,3 +199,61 @@ body.dashboard{font-size:1rem}
  .result-value{font-size:var(--text-answer)}
  #message{position:sticky;bottom:calc(var(--nav-h,57px) + 1px);z-index:10}
 }
+/* The answer card takes the width its figure needs; the three supporting cards share the rest. */
+@media(min-width:1101px){.dashboard .kpis[data-kpi]{grid-template-columns:minmax(0,1.8fr) repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+ .dashboard .kpis[data-kpi]{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px}
+ .dashboard .kpis[data-kpi] dl:first-child,.dashboard .kpis[data-kpi] dl:nth-child(4){grid-column:1/-1}
+ .dashboard .kpis[data-kpi] dl{padding:1px 10px}
+ .dashboard .kpis[data-kpi] .kpi-hint{margin:0}
+ .dashboard .kpis dd[data-rank="1"]{font-size:3.2rem;line-height:1.05}
+ .dashboard .kpis[data-kpi] dl:nth-child(4){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}
+ .dashboard .kpis[data-kpi] dl:nth-child(4) .kpi-hint{display:none}
+}
+/* A short phone has no height for a full-width card: two by two, the answer still the largest. */
+@media(max-width:700px) and (max-height:700px){
+ .dashboard .kpis[data-kpi] dl:first-child,.dashboard .kpis[data-kpi] dl:nth-child(4){grid-column:auto}
+ .dashboard .kpis[data-kpi] dl:nth-child(4){display:block}
+ .dashboard .kpis[data-kpi] .kpi-hint{display:none}
+ .dashboard .kpis dd[data-rank="1"]{font-size:2rem}
+}
+@media(min-width:1101px){.dashboard[data-world-open] .kpis[data-kpi]{grid-template-columns:minmax(270px,1.6fr) repeat(2,minmax(0,1fr)) 350px}}
+/* Tablet and narrow desktop: four cards share less width, so the answer steps down to 40px. */
+@media(min-width:701px) and (max-width:1100px){
+ .dashboard .kpis[data-kpi]{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:4px;padding:4px}
+ .dashboard .kpis[data-kpi] dl{padding-inline:8px}
+ .dashboard .kpis dd[data-rank="1"]{font-size:2.857rem}
+}
+/* The narrowest desktop and phone keep the map's share: a smaller answer and tighter cards. */
+@media(min-width:1101px) and (max-width:1279px){
+ .dashboard .kpis{gap:4px;padding:4px}
+ .dashboard .kpis[data-kpi] dl{padding:4px 8px}
+ .dashboard .kpis dd[data-rank="1"]{font-size:2.857rem}
+}
+@media(max-width:360px){
+ .dashboard .kpis dd[data-rank="1"]{font-size:2.4rem}
+ .dashboard .kpis[data-kpi] .kpi-hint{display:none}
+ .dashboard .kpis[data-kpi] dl:first-child .kpi-hint{display:block}
+}
+@media(min-width:1101px){
+ .dashboard .kpis{gap:4px;padding:4px}
+ .dashboard .kpis[data-kpi] dl{padding:2px 12px}
+ .dashboard .kpis dd[data-rank="1"]{font-size:3.429rem;line-height:1.05}
+ .dashboard .kpis dd[data-rank="2"]{line-height:1.3}
+}
+@media(min-width:1101px) and (max-width:1279px),(min-width:1101px) and (max-height:820px){
+ .dashboard .kpis dd[data-rank="1"]{font-size:2.714rem}
+ .dashboard .kpis dd[data-rank="2"]{line-height:1.2}
+}
+/* One line box for the ranked figure, filled or still pending, so the map never moves between panels. */
+@media(min-width:701px){
+ .dashboard{--answer-line:3.6rem}
+ .dashboard .kpis dl:first-child dd[data-rank],.dashboard .kpis dl:first-child dd[data-rank][data-status]{line-height:var(--answer-line)}
+}
+@media(min-width:701px) and (max-width:1279px),(min-width:1101px) and (max-height:820px){.dashboard{--answer-line:3rem}}
+@media(min-width:701px) and (max-width:900px){.dashboard .kpis dd.kpi-hint{display:block;min-height:36px!important}}
+@media(min-width:701px) and (max-width:900px){.dashboard .kpis dt{display:block;min-height:36px!important}}
+.dashboard .world-rail :is(a,svg){color:var(--accent)}
+/* The filled card marks the answer. While the ranking has the screen, no card is one. */
+.dashboard[data-provinces=open] .kpis dl:has(>dd[data-rank="1"]){background:var(--paper);border-color:var(--rule)}
+.dashboard[data-provinces=open] .kpis dl:has(>dd[data-rank="1"]) :is(dt,dd,small,.unit){color:var(--ink)}

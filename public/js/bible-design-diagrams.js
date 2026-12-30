@@ -29,30 +29,30 @@ const definitions={
 export const designDiagramIds=Object.keys(definitions);
 export function designSvg(id,lang){
  const d=definitions[id];if(!d)return '';const th=lang==='th',title=d[th?1:0],labels=d[th?3:2];
- const text=(x,y,s,size=16,fill='#161616')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}">${escape(s)}</text>`;
- const box=(x,y,w,h,s,fill='#fff')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#161616" stroke-width="2"/>${text(x+12,y+36,s,15,fill==='#1643c5'?'white':'#161616')}`;
- const arrow=(x,y,x2,y2)=>`<path d="M${x} ${y}L${x2} ${y2}" stroke="#161616" stroke-width="2" marker-end="url(#head-${id})"/>`;
+ const text=(x,y,s,size=16,fill='#10281b')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}">${escape(s)}</text>`;
+ const box=(x,y,w,h,s,fill='#fff')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#10281b" stroke-width="2"/>${text(x+12,y+36,s,15,fill==='#1c5b38'?'white':'#10281b')}`;
+ const arrow=(x,y,x2,y2)=>`<path d="M${x} ${y}L${x2} ${y2}" stroke="#10281b" stroke-width="2" marker-end="url(#head-${id})"/>`;
  let body='';
  if(id==='sme-worked'){
   const values=[8.22,24,9.2];body=text(178,35,'tCO₂e',13);
-  values.forEach((v,i)=>{const y=55+i*58;body+=text(10,y+23,labels[i],14)+`<rect x="180" y="${y}" width="${v*13}" height="32" fill="${i===1?'#1643c5':'#ffdf00'}" stroke="#161616"/>`+text(190+v*13,y+23,v.toFixed(2),15);});
+  values.forEach((v,i)=>{const y=55+i*58;body+=text(10,y+23,labels[i],14)+`<rect x="180" y="${y}" width="${v*13}" height="32" fill="${i===1?'#1c5b38':'#c8e66a'}" stroke="#10281b"/>`+text(190+v*13,y+23,v.toFixed(2),15);});
   body+=text(10,244,th?'สมมติทั้งหมด · Scope 3 ไม่ครบ · ไม่ใช่ผลรับรอง':'All hypothetical · incomplete Scope 3 · not verified',13);
  }else if(id==='product-design'){
-  labels.forEach((label,i)=>{const x=8+i*120;body+=box(x,75,104,90,'',i===0?'#ffdf00':i===4?'#1643c5':'#fff')+text(x+5,123,label,12,i===4?'white':'#161616');if(i<4)body+=arrow(x+106,120,x+118,120);});
+  labels.forEach((label,i)=>{const x=8+i*120;body+=box(x,75,104,90,'',i===0?'#c8e66a':i===4?'#1c5b38':'#fff')+text(x+5,123,label,12,i===4?'white':'#10281b');if(i<4)body+=arrow(x+106,120,x+118,120);});
   body+=text(12,228,th?'กำหนดหน่วยหน้าที่และขอบเขตก่อนเทียบ':'Define functional unit and boundary before comparing',14);
  }else if(id==='boundary-design'){
-  body=box(10,18,580,220,labels[0],'#fff9d7')+box(120,70,360,145,labels[1])+box(140,130,145,64,labels[2],'#1643c5')+box(310,130,145,64,labels[3],'#ffdf00');
+  body=box(10,18,580,220,labels[0],'#f1f8da')+box(120,70,360,145,labels[1])+box(140,130,145,64,labels[2],'#1c5b38')+box(310,130,145,64,labels[3],'#c8e66a');
  }else if(id==='energy-design'){
-  body=box(175,15,250,65,labels[0],'#ffdf00')+arrow(240,80,135,121)+arrow(360,80,465,121)+box(25,125,235,64,labels[1])+box(335,125,235,64,labels[2],'#1643c5')+text(220,235,labels[3],18);
+  body=box(175,15,250,65,labels[0],'#c8e66a')+arrow(240,80,135,121)+arrow(360,80,465,121)+box(25,125,235,64,labels[1])+box(335,125,235,64,labels[2],'#1c5b38')+text(220,235,labels[3],18);
  }else if(id==='climate-impacts'){
-  body=box(20,30,230,65,labels[0],'#ffdf00')+arrow(250,63,325,63)+box(330,30,250,65,labels[1],'#1643c5')+box(20,145,230,65,labels[2])+arrow(250,178,325,178)+box(330,145,250,65,labels[3]);
+  body=box(20,30,230,65,labels[0],'#c8e66a')+arrow(250,63,325,63)+box(330,30,250,65,labels[1],'#1c5b38')+box(20,145,230,65,labels[2])+arrow(250,178,325,178)+box(330,145,250,65,labels[3]);
  }else if(id==='reduction-design'){
-  body=box(15,35,275,75,labels[0],'#ffdf00')+box(310,35,275,75,labels[1])+text(25,158,th?'tCO₂e / หน่วยผลผลิต':'tCO₂e / output unit',17)+text(25,194,labels[2],24)+box(350,150,230,75,labels[3],'#1643c5');
+  body=box(15,35,275,75,labels[0],'#c8e66a')+box(310,35,275,75,labels[1])+text(25,158,th?'tCO₂e / หน่วยผลผลิต':'tCO₂e / output unit',17)+text(25,194,labels[2],24)+box(350,150,230,75,labels[3],'#1c5b38');
  }else{
-  [0,1,3,2].forEach((step,i)=>{const x=15+(i%2)*310,y=35+Math.floor(i/2)*120;body+=box(x,y,260,70,labels[step],step===0?'#ffdf00':step===3?'#1643c5':'#fff');});
+  [0,1,3,2].forEach((step,i)=>{const x=15+(i%2)*310,y=35+Math.floor(i/2)*120;body+=box(x,y,260,70,labels[step],step===0?'#c8e66a':step===3?'#1c5b38':'#fff');});
   body+=arrow(277,70,320,70)+arrow(455,107,455,150)+arrow(320,190,280,190);
  }
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" role="img" aria-label="${escape(title)}"><title>${escape(title)}</title><desc>${escape(title+'; '+labels.join(' → '))}</desc><metadata>New original diagram: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/</metadata><defs><marker id="head-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#161616"/></marker></defs><rect width="600" height="270" fill="white"/>${body}</svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" role="img" aria-label="${escape(title)}"><title>${escape(title)}</title><desc>${escape(title+'; '+labels.join(' → '))}</desc><metadata>New original diagram: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/</metadata><defs><marker id="head-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#10281b"/></marker></defs><rect width="600" height="270" fill="white"/>${body}</svg>`;
 }
 export function designIllustration(id,lang){
  const svg=designSvg(id,lang);if(!svg)return '';const d=definitions[id],th=lang==='th',title=d[th?1:0],labels=d[th?3:2];
